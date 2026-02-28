@@ -1,0 +1,3612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salary Arrears Calculator</title>
+    <style>
+        /* ======================================================
+           WR2025 Modern Theme v3 - Full CSS (Aligned & Clean)
+           ====================================================== */
+
+        /* ---------- Root Variables ---------- */
+        :root {
+          --primary: #f97316;
+          --primary-light: #64748b;
+          --primary-dark: #334155;
+          --accent: #f97316;
+          --accent-dark: #ea580c;
+          --light-bg: #f8fafc;
+          --card-bg: #ffffff;
+          --text-dark: #0f172a;
+          --text-medium: #475569;
+          --border: orange;
+          --font-main: 'Inter', sans-serif;
+        }
+
+        /* ---------- Global Reset ---------- */
+        * {
+          box-sizing: border-box;
+          margin: 0;
+          padding: 0;
+          font-family: var(--font-main);
+          transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        body {
+          background: linear-gradient(120deg, #f6d365 0%, #fda085 25%, #ffffff 50%, #90caf9 100%);
+          padding: 12px;
+          color: var(--text-dark);
+          line-height: 1.5;
+          font-size: 13px;
+          min-height: 100vh;
+        }
+
+        /* ---------- Layout ---------- */
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  background: var(--card-bg);
+  border-radius: 12px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 45% 1fr; /* Two-column layout for desktop */
+  gap: 20px;
+  border: 1px solid var(--border);
+}
+
+.form-wrapper { grid-column: 1; margin-top: 0; }
+.summary-wrapper { grid-column: 2; margin-top: 0; }
+
+/* Single column layout only on mobile */
+@media (max-width: 992px) {
+  .container {
+    grid-template-columns: 1fr;
+    max-width: 100%; /* ADD THIS */
+    margin: 0; /* ADD THIS */
+    padding: 10px; /* ADD THIS - reduced from 20px */
+    border-radius: 8px; /* ADD THIS - smaller radius on mobile */
+  }
+  .form-wrapper, .summary-wrapper {
+    grid-column: 1;
+  }
+}
+.tabbed-wrapper {
+  grid-column: 2; /* Default desktop position */
+}
+
+@media (max-width: 992px) {
+  .tabbed-wrapper {
+    grid-column: 1; /* Full width on mobile */
+  }
+}
+        .logo-card { text-align: center; margin-bottom: 10px !important; }
+        .brand { margin: 0; padding: 0; }
+
+        /* ---------- Headings ---------- */
+        h1 {
+          text-align: center;
+          margin: 0 0 6px 0;
+          color: var(--primary-dark);
+          padding-bottom: 6px;
+          border-bottom: 3px solid var(--accent);
+          font-size: 22px;
+          font-weight: 700;
+          letter-spacing: -0.5px;
+          grid-column: 1 / span 3;
+          text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+          color: var(--primary);
+          margin: 8px 0 10px 0;
+          padding-bottom: 6px;
+          border-bottom: 2px solid var(--accent);
+          font-size: 16px;
+          font-weight: 600;
+          padding-left: 10px;
+          margin-left: -10px;
+        }
+
+        /* ---------- Form Layout ---------- */
+        .form-section {
+          margin-bottom: 10px;
+          padding: 12px;
+          background: var(--light-bg);
+          border-radius: 8px;
+          border-left: 4px solid var(--primary);
+          border: 1px solid var(--border);
+          box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .form-row {
+          display: flex;
+          flex-direction: column;
+          margin-bottom: 4px;
+          gap: 2px;
+          overflow: visible;
+          align-items: flex-start;
+          width: 100%;
+        }
+
+        .form-label {
+          width: 100%;
+          padding: 2px 4px;
+          font-weight: 600;
+          font-size: 12px;
+          color: var(--text-medium);
+          background: var(--light-bg);
+          border-radius: 2px;
+          margin-bottom: 0;
+        }
+
+        .tooltip-label {
+          color: #f97316;
+          font-weight: bold;
+          font-size: 13px;
+          margin-bottom: 4px;
+          padding: 4px;
+        }
+
+        /* ---------- Input Groups ---------- */
+        .input-group {
+          display: flex;
+          gap: 6px;
+          flex-wrap: nowrap;
+  width: 100%; /* ← Changed from 400px to 100% */
+  max-width: 400px; /* ← Add max-width for larger screens */
+          align-items: center;
+          justify-content: flex-start;
+          margin: 0;
+          min-width: 0;
+        }
+
+        .input-group select,
+        .input-group input[type="text"] {
+          flex: 1 1 auto;
+          min-width: 0;
+          height: 30px;
+          padding: 4px 8px;
+          border: 1px solid var(--border);
+          border-radius: 6px;
+          font-size: 12px;
+          background: var(--light-bg);
+        }
+
+        .input-group .btn-remove {
+          flex: 0 0 32px;
+          width: 32px;
+          height: 30px;
+          padding: 0;
+          line-height: 1;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .dynamic-row .input-group,
+        #defaultHraCcaRow .input-group,
+        #defaultTransportRow .input-group,
+        #defaultTransferGrantRow .input-group {
+  width: 100%; /* ← Changed from 400px to 100% */
+  max-width: 400px; /* ← Add max-width for larger screens */
+          justify-content: flex-start;
+        }
+
+        /* ---------- Dynamic Row ---------- */
+        .dynamic-row {
+          display: flex;
+          flex-direction: column;
+          width: 100%;
+          gap: 2px;
+          margin-bottom: 2px;
+          padding: 2px 0;
+          align-items: flex-start;
+        }
+
+        .dynamic-row .form-label {
+          width: 100%;
+          opacity: 0.8;
+          background: transparent;
+          border-left: 2px solid #718096;
+          color: #475569;
+          font-weight: 600;
+          padding: 2px 4px;
+          font-size: 12px;
+        }
+
+        /* ---------- Inputs (global states) ---------- */
+        select:focus,
+        input[type="text"]:focus {
+          outline: none;
+          border-color: var(--accent);
+          box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2);
+        }
+
+        select:hover,
+        input[type="text"]:hover {
+          border-color: var(--border);
+          box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        /* ---------- Toggle Buttons ---------- */
+     .toggle-container { 
+  display: flex; 
+  gap: 10px; 
+  width: 100%; /* ← Changed from 400px to 100% */
+  max-width: 400px; /* ← Add max-width for larger screens */
+}
+
+        .toggle-btn {
+          padding: 6px 14px;
+          background: var(--light-bg);
+          border: 1px solid var(--border);
+          border-radius: 6px;
+          cursor: pointer;
+          font-weight: 600;
+          text-align: center;
+          flex: 1;
+          min-width: 140px;
+          font-size: 13px;
+          color: var(--text-medium);
+          transition: all 0.2s ease;
+        }
+
+        .toggle-btn.active {
+          background: var(--accent);
+          color: white;
+          border-color: var(--accent);
+          box-shadow: 0 2px 4px rgba(249, 115, 22, 0.3);
+        }
+
+        /* ---------- Buttons ---------- */
+        .btn {
+          background: var(--accent);
+          color: white;
+          border: none;
+          border-radius: 6px;
+          padding: 4px 8px;
+          font-size: 11px;
+          font-weight: 600;
+          transition: all 0.2s ease;
+          height: 30px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+          cursor: pointer;
+        }
+
+        .btn:hover {
+          background: var(--accent-dark);
+          transform: translateY(-1px);
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-invisible {
+          background: transparent !important;
+          color: transparent !important;
+          border: none !important;
+          box-shadow: none !important;
+          cursor: default !important;
+          visibility: hidden;
+          width: 32px;
+          height: 30px;
+          flex: 0 0 32px;
+          pointer-events: none;
+        }
+
+        .btn-invisible:hover {
+          background: transparent !important;
+          color: transparent !important;
+          transform: none !important;
+          box-shadow: none !important;
+        }
+
+.btn-add {
+  background: var(--accent);
+  padding: 5px 10px;
+  font-size: 12px;
+  width: 100%; /* ← Changed from 400px to 100% */
+  max-width: 400px; /* ← Add max-width for larger screens */
+  margin-left: 0;
+  margin-top: 6px;
+}
+
+        .btn-remove {
+          background: white !important;
+          color: var(--accent-dark) !important;
+          border: 1px solid var(--accent-dark) !important;
+          font-size: 11px;
+          box-shadow: none;
+        }
+
+        .btn-calculate {
+          background: var(--accent);
+          display: block;
+          margin: 20px auto;
+          padding: 10px 20px;
+          font-size: 14px;
+          height: auto;
+          min-width: 160px;
+          grid-column: 1 / span 3;
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+
+/* ---------- Tabbed Interface ---------- */
+.tab-buttons {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 8px 12px;
+  background: var(--light-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-medium);
+  transition: all 0.2s ease;
+}
+
+.tab-btn.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+
+
+        /* ---------- Summary Table ---------- */
+        .summary-table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 10px;
+          font-size: 12px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+          border-radius: 8px;
+          overflow: hidden;
+          background: var(--card-bg);
+          color: var(--text-dark);
+        }
+
+        .summary-table th,
+        .summary-table td {
+          border: 1px solid var(--border);
+          padding: 6px 8px;
+          text-align: left;
+        }
+
+        .summary-table th {
+          background: var(--primary);
+          color: white;
+          font-weight: 600;
+          padding: 8px;
+        }
+
+        .summary-table tr:nth-child(even) { background: var(--light-bg); }
+        .summary-table tr:nth-child(odd) { background: var(--card-bg); }
+
+.summary-table tr.total td {
+  background: #FFF4E6; 
+
+  color: #D35400; /* Dark orange text */
+  font-weight: bold; /* Bold font */
+}
+
+        .summary-table #sum-net-payable {
+          font-weight: 700;
+          color: #01579b;
+          background: linear-gradient(135deg, #fed7aa 0%, #fed7aa 100%) !important;
+        }
+
+        .summary-table #sum-income-tax,
+        .summary-table #sum-pf-old,
+        .summary-table #sum-pf-new,
+        .summary-table #sum-pf-diff {
+          color: #c62828;
+          font-weight: 600;
+        }
+
+        /* ---------- Results Table ---------- */
+        .results-container {
+          display: none;
+          margin-top: 24px;
+          overflow-x: auto;
+          border-radius: 8px;
+          border: 1px solid #e2e8f0;
+          grid-column: 1 / span 3;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .results-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 11px;
+        }
+
+        .results-table th,
+        .results-table td {
+          border: 1px solid #e2e8f0;
+          padding: 2px 2px;
+          text-align: center;
+          white-space: nowrap;
+        }
+
+        .results-table th {
+          background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+          color: white;
+          font-weight: 600;
+          padding: 8px 6px;
+        }
+
+        .results-table tr:nth-child(even) {
+          background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        }
+
+        .results-table tr.subtotal td {
+          background: linear-gradient(135deg, #fce4ec 0%, #f8bbd9 100%);
+          color: #880e4f;
+          font-weight: 600;
+        }
+
+        .results-table .pf-nps { color: #8b0000 !important; font-weight: normal !important; }
+        .results-table .gross { font-weight: bold !important; color: #000000 !important; }
+        .results-table .net-amount { color: #00008b !important; font-weight: bold !important; }
+
+        .section-header {
+          background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%) !important;
+          color: white;
+        }
+
+        /* ---------- Cards ---------- */
+/* Cards Container */
+.card-container {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); /* Three equal columns */
+  gap: 15px;
+  width: 100%;
+}
+
+.card {
+  padding: 20px;
+  border-radius: 8px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 120px;
+}
+
+.card-label {
+  font-size: 12px;
+  color: white;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.card-value {
+  color: white;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+}
+
+#net-payable-card {
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+}
+
+#company-contribution-card {
+  background: linear-gradient(135deg, #e67e22 0%, #d35400 100%);
+}
+
+#total-benefit-card {
+  background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+}
+
+#net-payable-display { font-size: 24px; }
+#company-contribution-display { font-size: 24px; }
+#total-benefit-display { font-size: 24px; }
+
+/* Responsive design for mobile */
+@media (max-width: 768px) {
+  .card-container {
+    grid-template-columns: 1fr; /* Single column on mobile */
+    gap: 10px;
+  }
+  
+  .card {
+    min-height: 100px;
+    padding: 15px;
+  }
+  body {
+    padding: 8px; /* REDUCED from 12px */
+  }
+  
+  #net-payable-display,
+  #company-contribution-display,
+  #total-benefit-display {
+    font-size: 20px;
+  }
+}
+
+        /* ---------- Footer & Divider ---------- */
+        .footer {
+          margin-top: 24px;
+          text-align: center;
+          color: var(--text-medium);
+          font-size: 11px;
+          padding-top: 16px;
+          border-top: 2px solid var(--border);
+          grid-column: span 3;
+          background: var(--light-bg);
+          border-radius: 4px;
+          padding: 12px;
+        }
+
+        .section-divider {
+          height: 2px;
+          margin: 6px 0;
+          grid-column: 1 / span 2;
+          border-radius: 2px;
+        }
+
+        /* ---------- Fix for Increment and Transport Sections ---------- */
+        #incrementContainer .input-group,
+        #transportContainer .input-group,
+        #transferGrantContainer .input-group {
+          width: 400px !important;
+          justify-content: flex-start !important;
+        }
+
+        #incrementContainer .btn-remove,
+        #transportContainer .btn-remove,
+        #transferGrantContainer .btn-remove {
+          flex: 0 0 32px !important;
+          width: 32px !important;
+          height: 30px !important;
+          padding: 0 !important;
+          line-height: 1 !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+        }
+
+        #incrementContainer .input-group select,
+        #transportContainer .input-group select,
+        #transferGrantContainer .input-group select {
+          flex: 1 1 auto !important;
+          min-width: 0 !important;
+        }
+
+
+/* ---------- Salary Comparison Table Inputs ---------- */
+#salaryComparisonTable td {
+    position: relative;
+}
+
+#salaryComparisonTable .comp-hra-percent,
+#salaryComparisonTable .comp-cca-percent,
+#salaryComparisonTable .comp-fpa-slab,
+#salaryComparisonTable .comp-entertainment,
+#salaryComparisonTable .comp-hill-station,
+#salaryComparisonTable .comp-paradeep {
+    width: 100px !important;
+    height: 24px !important;
+    font-size: 11px !important;
+    padding: 2px 4px !important;
+    border: 1px solid var(--accent) !important;
+    border-radius: 4px !important;
+    background: var(--light-bg) !important;
+    position: absolute !important;
+    right: 20px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    margin: 0 !important;
+}
+
+#salaryComparisonTable .comp-transport-opt,
+#salaryComparisonTable .comp-kit-allowance,
+#salaryComparisonTable .comp-midyear-allowance,
+#salaryComparisonTable .comp-audit-allowance {
+    width: 16px !important;
+    height: 16px !important;
+    position: absolute !important;
+    right: 20px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    margin: 0 !important;
+    accent-color: var(--accent);
+}
+
+/* Ensure the table cells have enough padding for the inputs */
+#salaryComparisonTable td:first-child {
+    padding-right: 120px !important;
+    position: relative;
+}
+
+
+#salaryComparisonTable .comp-technical {
+    width: 100px !important;
+    height: 24px !important;
+    font-size: 11px !important;
+    padding: 2px 4px !important;
+    border: 1px solid var(--accent) !important;
+    border-radius: 4px !important;
+    background: var(--light-bg) !important;
+    position: absolute !important;
+    right: 20px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    margin: 0 !important;
+    font-weight: normal !important;
+}
+
+
+.tabbed-wrapper,
+.card-container,
+.btn-calculate[style*="background-color: #38a169"],
+.btn-calculate[style*="background-color: #805ad5"] {
+  display: none;
+}
+
+        /* ---------- Responsive Design ---------- */
+        @media (max-width: 992px) {
+          .container { grid-template-columns: 1fr; }
+          .form-wrapper, .summary-wrapper, .additional-table-wrapper, h1, .btn-calculate, .footer, .results-container { grid-column: 1; }
+        }
+
+        @media (max-width: 768px) {
+          body { padding: 10px; font-size: 12px; }
+          .container { padding: 12px; border-radius: 8px; }
+
+          .form-row { flex-direction: column; gap: 2px; align-items: flex-start; }
+          .form-label { width: 100%; padding: 2px 0; }
+
+.input-group,
+  .dynamic-row .input-group,
+  #defaultHraCcaRow .input-group,
+  #defaultTransportRow .input-group,
+  #defaultTransferGrantRow .input-group,
+  .toggle-container,
+  .btn-add {
+   width: 100%;
+  }
+}
+
+          select, input[type="text"] { width: 100%; }
+          .btn { width: 100%; margin-top: 4px; }
+
+          .toggle-container { flex-direction: column; gap: 6px; }
+
+          .summary-table, .results-table { font-size: 11px; }
+          .summary-table th, .summary-table td, .results-table th, .results-table td { padding: 4px 5px; }
+
+          .btn-add {
+            width: 100%;
+            max-width: 400px;
+            margin-left: 0;
+          }
+        }
+
+        @media (max-width: 480px) {
+          h1 { font-size: 18px; }
+          h2 { font-size: 14px; }
+          .form-label { font-size: 12px; width: auto; white-space: nowrap; }
+
+          .input-group,
+          .dynamic-row .input-group,
+          #defaultHraCcaRow .input-group,
+          #defaultTransportRow .input-group,
+          #defaultTransferGrantRow .input-group {
+            width: 100%;
+     
+            margin: 0;
+            justify-content: flex-start;
+          }
+
+          .summary-table, .results-table { font-size: 9px; }
+
+          .btn-add {
+            width: 100%;
+       
+            margin-left: 0;
+          }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <!-- Logo Section -->
+    <div class="logo-card" style="grid-column: 1 / span 3; text-align: center; margin-bottom: 2px;">
+        <div class="brand">
+            <h1 style="margin:0;font-size:22px;padding-bottom:0;border-bottom:none;">
+                <span style="color:#f97316;font-weight:bold;">NeerWageCalc</span>
+                <span style="color:#0b3d91;font-weight:normal;"> - GIPSA Wage Revision 2022 - Arrears Calculation</span>
+            </h1>
+        </div>
+    </div>
+    
+    <!-- First Column: Enter Details -->
+    <div class="form-wrapper">
+        <h2>Enter Details</h2>
+        <div class="form-section">
+            <div class="form-row" style="flex-direction: row; align-items: center; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 6px; flex: 1;">
+                    <div class="input-group" style="flex: 1;">
+                        <input type="text" id="employeeName" placeholder="Please Enter Your Name" class="light-blue" style="flex: 1; font-weight: bold;">
+                    </div>
+                </div>
+
+
+<div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+    <div class="form-label" style="width: auto; min-width: 140px; margin-bottom: 0; flex-shrink: 0;">Calculate Arrears Upto</div>
+    <div class="input-group" style="flex: 1; display: flex; gap: 5px;">
+        <select id="arrearsUptoYear" class="purple" style="background-color: #fff2cc; border-color: #f9cb9c; width: 100px;">
+            <option value="2022">2022</option>
+            <option value="2023">2023</option>
+            <option value="2024">2024</option>
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+        </select>
+        <select id="arrearsUptoMonth" class="purple" style="background-color: #fff2cc; border-color: #f9cb9c; width: 120px;">
+            <!-- Months will be populated dynamically based on year selection -->
+        </select>
+        <input type="hidden" id="arrearsUpto" value="Jan 2026">
+    </div>
+</div>
+
+
+
+
+
+            </div>
+
+            <div class="section-divider"></div>
+
+            <div class="form-label">Starting Month & Basic</div>
+            <div class="tooltip-label">
+                For Aug/Sep/Oct 2022: Select the revised Basic Pay amount that was applied in November 2022.
+            </div>
+
+            <!-- Starting Month & Basic section -->
+            <div class="form-row">
+                <div class="input-group">
+                    <select id="startMonth" class="purple"></select>
+                    <select id="startBasic" class="green"></select>
+                    <button class="btn btn-invisible" disabled>X</button>
+                </div>
+            </div>              
+            <div id="incrementContainer"></div>
+            <button class="btn btn-add" onclick="addIncrementRow()" type="button">+ Add Increment / Promotion</button>
+
+            <div class="section-divider"></div>
+            <div class="form-row" id="defaultHraCcaRow">
+                <div class="form-label">Select HRA/CCA</div>
+                <div class="input-group">
+                    <select class="purple allowance-month">
+                        <option value="">Select Month</option>
+                    </select>
+                    <select class="yellow hra-select">
+                        <option value="0">HRA: Nil</option>
+                        <option value="7">HRA: 7%</option>
+                        <option value="8">HRA: 8%</option>
+                        <option value="10" selected>HRA: 10%</option>
+                    </select>
+                    <select class="yellow cca-select">
+                        <option value="0">CCA: Nil</option>
+                        <option value="2.0">CCA: 2.0%</option>
+                        <option value="2.5">CCA: 2.5%</option>
+                        <option value="3.0" selected>CCA: 3.0%</option>
+                    </select>
+                    <button class="btn btn-invisible" disabled>X</button>
+                </div>
+            </div>
+            <div id="hraCcaContainer"></div>
+            <button class="btn btn-add" onclick="addHraCcaRow()">+ Add HRA/CCA</button>
+
+            <div class="section-divider"></div>
+            <div class="form-row" id="defaultTransportRow">
+                <div class="form-label">Select Transport Allowance</div>
+                <div class="input-group">
+                    <select class="purple transport-month">
+                        <option value="">Select Month</option>
+                    </select>
+                    <select class="light-blue transport-amount">
+                        <option value="0">₹0</option>
+                        <option value="1960" selected>₹1,960</option>
+                    </select>
+                    <button class="btn btn-invisible" disabled>X</button>
+                </div>
+            </div>
+            <div id="transportContainer"></div>
+            <button class="btn btn-add" onclick="addTransportRow()">+ Add Transport</button>
+
+            <div class="section-divider"></div>
+            <div class="form-row">
+                <div class="form-label">FPA Month & Slab</div>
+                <div class="input-group">
+                    <select id="fpaMonth" class="purple"></select>
+                    <select id="fpaSlab" class="green"></select>
+                </div>
+            </div>
+            
+            <div class="section-divider"></div>
+            <div class="form-row">
+                <div class="form-label">PF / NPS</div>
+                <div class="toggle-container">
+                    <div class="toggle-btn" id="npsBtn" onclick="toggleSubscription(this, 'nps')">NPS Subscriber</div>
+                    <div class="toggle-btn active" id="pfBtn" onclick="toggleSubscription(this, 'pf')">PF Optee</div>
+                </div>
+                <input type="hidden" id="subscriptionType" value="pf">
+            </div>
+
+            <div class="section-divider"></div>
+
+            <!-- Lump Sum Medical -->
+            <div class="form-row">
+                <div class="form-label">Lump Sum Medical</div>
+                <div class="input-group">
+                    <label><input type="checkbox" name="medicalYear" value="2022"> 2022</label>
+                    <label><input type="checkbox" name="medicalYear" value="2023"> 2023</label>
+                    <label><input type="checkbox" name="medicalYear" value="2024"> 2024</label>
+		<label><input type="checkbox" name="medicalYear" value="2025"> 2025</label>
+                </div>
+            </div>
+
+            <!-- Leave Encashment -->
+            <div class="form-row">
+                <div class="form-label">Leave Encashment</div>
+                <div class="input-group">
+                    <select class="purple leave-encashment" id="leave2022">
+                        <option value="Not Availed">2022-23 (Choose Month)</option>
+                    </select>
+                    <select class="purple leave-encashment" id="leave2024">
+                        <option value="Not Availed">2024-25 (Choose Month)</option>
+                    </select>
+  <select class="purple leave-encashment" id="leave2026">
+            <option value="Not Availed">2026-27 (Choose Month)</option>
+        </select>
+                </div>
+            </div>
+
+            <!-- Transfer Grant -->
+            <div class="form-row" id="defaultTransferGrantRow">
+                <div class="form-label">Transfer Grant</div>
+                <div class="input-group">
+                    <select class="purple transfer-grant-month">
+                        <option value="">Select Month</option>
+                    </select>
+                    <button class="btn btn-invisible" disabled>X</button>
+                </div>
+            </div>
+            <div id="transferGrantContainer"></div>
+            <button class="btn btn-add" onclick="addTransferGrantRow()">+ Add Transfer Grant</button>
+
+            <div class="section-divider"></div>
+            <div class="form-row">
+                <div class="form-label">Income Tax Slab</div>
+                <div class="input-group">
+                    <select class="purple" id="incomeTaxSlab">
+                        <option value="0">NIL</option>
+                        <option value="5">5%</option>
+                        <option value="10">10%</option>
+                        <option value="15">15%</option>
+                        <option value="20">20%</option>
+                        <option value="25">25%</option>
+                        <option value="30">30%</option>
+                    </select>
+                </div>
+            </div>
+        </div> 
+    </div>
+    
+
+<!-- Second Column: Tabbed Summary/Comparison -->
+<div class="tabbed-wrapper">
+  <div class="tab-buttons">
+    <button class="tab-btn active" onclick="showTab('arrears')">Arrears Summary</button>
+    <button class="tab-btn" onclick="showTab('comparison')">Salary Comparison</button>
+  </div>
+
+  <!-- TAB 1: Arrears Summary -->
+  <div id="arrears" class="tab-content active">
+
+        <table class="summary-table" id="summaryTable">
+            <tr>
+                <th>SALARY COMPONENT</th>
+                <th>EXISTING</th>
+                <th>REVISED</th>
+                <th>DIFF.</th>
+            </tr>
+            <tr>
+                <td>BASIC PAY</td>
+                <td id="sum-basic-old">0</td>
+                <td id="sum-basic-new">0</td>
+                <td id="sum-basic-diff">0</td>
+            </tr>
+            <tr>
+                <td>DA</td>
+                <td id="sum-da-old">0</td>
+                <td id="sum-da-new">0</td>
+                <td id="sum-da-diff">0</td>
+            </tr>
+            <tr>
+                <td>HRA</td>
+                <td id="sum-hra-old">0</td>
+                <td id="sum-hra-new">0</td>
+                <td id="sum-hra-diff">0</td>
+            </tr>
+            <tr>
+                <td>CCA</td>
+                <td id="sum-cca-old">0</td>
+                <td id="sum-cca-new">0</td>
+                <td id="sum-cca-diff">0</td>
+            </tr>
+            <tr>
+                <td>TRANSPORT </td>
+                <td id="sum-transport-old">0</td>
+                <td id="sum-transport-new">0</td>
+                <td id="sum-transport-diff">0</td>
+            </tr>
+            <tr>
+                <td>FPA</td>
+                <td id="sum-fpa-old">0</td>
+                <td id="sum-fpa-new">0</td>
+                <td id="sum-fpa-diff">0</td>
+            </tr>
+
+            <tr class="total">
+                <td>TOTAL</td>
+                <td id="sum-total-old">0</td>
+                <td id="sum-total-new">0</td>
+                <td id="sum-total-diff">0</td>
+            </tr>
+
+            <tr>
+                <td>MEDICAL LUMP SUMP</td>
+                <td id="sum-medical-old">0</td>
+                <td id="sum-medical-new">0</td>
+                <td id="sum-medical-diff">0</td>
+            </tr>
+            <tr>
+                <td>LEAVE ENCASHMENT</td>
+                <td id="sum-leave-old">0</td>
+                <td id="sum-leave-new">0</td>
+                <td id="sum-leave-diff">0</td>
+            </tr>
+            <tr>
+                <td>TRANSFER GRANT</td>
+                <td id="sum-transfer-old">0</td>
+                <td id="sum-transfer-new">0</td>
+                <td id="sum-transfer-diff">0</td>
+            </tr>
+            <tr>
+                <td>PF/NPS DEDUCTION</td>
+                <td id="sum-pf-old">0</td>
+                <td id="sum-pf-new">0</td>
+                <td id="sum-pf-diff">0</td>
+            </tr>
+            <tr class="total">
+                <td>GRAND TOTAL</td>
+                <td id="sum-grand-total-old">0</td>
+                <td id="sum-grand-total-new">0</td>
+                <td id="sum-grand-total-diff">0</td>
+            </tr>
+
+            <tr>
+                <td>INCOME TAX</td>
+                <td></td>
+                <td></td>
+                <td id="sum-income-tax">0</td>
+            </tr>
+            <tr class="total">
+                <td>NET PAYABLE ARREARS</td>
+                <td></td>
+                <td></td>
+                <td id="sum-net-payable">0</td>
+            </tr>
+        </table>
+        
+        <!-- Cards Container -->
+        <div class="card-container">
+            <!-- NET PAYABLE ARREARS CARD -->
+            <div class="card" id="net-payable-card">
+                <div class="card-label">Arrears - Cash In Hand</div>
+                <div id="net-payable-display" class="card-value">₹0</div>
+            </div>
+
+            <!-- COMPANY CONTRIBUTION CARD -->
+            <div class="card" id="company-contribution-card">
+                <div class="card-label" id="company-contribution-label">Contribution (Arrears) to PF/NPS</div>
+                <div id="company-contribution-display" class="card-value">₹0</div>
+            </div>
+
+            <!-- TOTAL BENEFIT CARD -->
+            <div class="card" id="total-benefit-card">
+                <div class="card-label">Total Benefit Amount</div>
+                <div id="total-benefit-display" class="card-value">₹0</div>
+            </div>
+        </div>
+    </div>
+
+
+    
+  <!-- TAB 2: Salary Comparison -->
+  <div id="comparison" class="tab-content">
+    <table class="summary-table" id="salaryComparisonTable">
+        <tr>
+            <th>SALARY COMPONENT</th>
+            <th>EXISTING</th>
+            <th>REVISED</th>
+            <th>DIFF.</th>
+
+        </tr>
+        
+        <!-- BASIC PAY -->
+        <tr>
+            <td>BASIC PAY</td>
+            <td id="comp-basic-old">0</td>
+            <td id="comp-basic-new">0</td>
+            <td id="comp-basic-diff">0</td>
+        </tr>
+        
+        <!-- DA -->
+        <tr>
+            <td>DA</td>
+            <td id="comp-da-old">0</td>
+            <td id="comp-da-new">0</td>
+            <td id="comp-da-diff">0</td>
+        </tr>
+        
+        <!-- HRA -->
+        <tr>
+            <td>
+                HRA 
+                <select class="comp-hra-percent" style="width: 80px; margin-left: 5px; font-size: 11px;">
+                    <option value="0">Nil</option>
+                    <option value="7">7%</option>
+                    <option value="8">8%</option>
+                    <option value="10" selected>10%</option>
+                </select>
+            </td>
+            <td id="comp-hra-old">0</td>
+            <td id="comp-hra-new">0</td>
+            <td id="comp-hra-diff">0</td>
+        </tr>
+        
+        <!-- CCA -->
+        <tr>
+            <td>
+                CCA 
+                <select class="comp-cca-percent" style="width: 80px; margin-left: 5px; font-size: 11px;">
+                    <option value="0">Nil</option>
+                    <option value="2.0">2.0%</option>
+                    <option value="2.5">2.5%</option>
+                    <option value="3.0" selected>3.0%</option>
+                </select>
+            </td>
+            <td id="comp-cca-old">0</td>
+            <td id="comp-cca-new">0</td>
+            <td id="comp-cca-diff">0</td>
+        </tr>
+        
+        <!-- TRANSPORT -->
+        <tr>
+            <td>
+                TRANSPORT 
+                <input type="checkbox" class="comp-transport-opt" style="margin-left: 5px;" checked>
+            </td>
+            <td id="comp-transport-old">0</td>
+            <td id="comp-transport-new">0</td>
+            <td id="comp-transport-diff">0</td>
+        </tr>
+        
+        <!-- FPA -->
+        <tr>
+            <td>
+                FPA 
+                <select class="comp-fpa-slab" style="width: 80px; margin-left: 5px; font-size: 11px;">
+                    <option value="0">Select FPA</option>
+                    <option value="2500">₹2,500</option>
+                    <option value="2710">₹2,710</option>
+                    <option value="3570">₹3,570</option>
+                    <option value="4020">₹4,020</option>
+                    <option value="4170">₹4,170</option>
+                    <option value="5070">₹5,070</option>
+                </select>
+            </td>
+            <td id="comp-fpa-old">0</td>
+            <td id="comp-fpa-new">0</td>
+            <td id="comp-fpa-diff">0</td>
+        </tr>
+        
+        <!-- ENTERTAINMENT ALLOWANCE -->
+        <tr>
+            <td>
+                Entmt. Allowance 
+                <select class="comp-entertainment" style="width: 80px; margin-left: 5px; font-size: 11px;">
+                    <option value="0">No</option>
+                    <option value="1770">BO</option>
+                    <option value="2120">DO</option>
+                </select>
+            </td>
+            <td id="comp-entertainment-old">0</td>
+            <td id="comp-entertainment-new">0</td>
+            <td id="comp-entertainment-diff">0</td>
+        </tr>
+        
+<!-- TECHNICAL ALLOWANCE - NEW ROW -->
+<tr>
+    <td style="font-weight: bold;">
+        Technical Allowance 
+        <select class="comp-technical" style="width: 100px; margin-left: 5px; font-size: 11px; font-weight: normal;">
+            <option value="0">No</option>
+            <option value="800">Licentiate</option>
+            <option value="3200">Associate</option>
+            <option value="6300">Fellow</option>
+        </select>
+    </td>
+    <td id="comp-technical-old">0</td>
+    <td id="comp-technical-new">0</td>
+    <td id="comp-technical-diff">0</td>
+</tr>
+
+
+        <!-- KIT ALLOWANCE -->
+        <tr>
+            <td>
+                Kit allowance 
+                <input type="checkbox" class="comp-kit-allowance" style="margin-left: 5px;">
+            </td>
+            <td id="comp-kit-old">0</td>
+            <td id="comp-kit-new">0</td>
+            <td id="comp-kit-diff">0</td>
+        </tr>
+        
+        <!-- MID YEAR ACADEMIC ALLOWANCE -->
+        <tr>
+            <td>
+                Mid Year Academic Allowance 
+                <input type="checkbox" class="comp-midyear-allowance" style="margin-left: 5px;">
+            </td>
+            <td id="comp-midyear-old">0</td>
+            <td id="comp-midyear-new">0</td>
+            <td id="comp-midyear-diff">0</td>
+        </tr>
+        
+        <!-- AUDIT/VIGILANCE ALLOWANCE -->
+        <tr>
+            <td>
+                Audit / vigilance 
+                <input type="checkbox" class="comp-audit-allowance" style="margin-left: 5px;">
+            </td>
+            <td id="comp-audit-old">0</td>
+            <td id="comp-audit-new">0</td>
+            <td id="comp-audit-diff">0</td>
+        </tr>
+        
+        <!-- HILL STATION ALLOWANCE -->
+        <tr>
+            <td>
+                Hill Station Allowance 
+                <select class="comp-hill-station" style="width: 80px; margin-left: 5px; font-size: 11px;">
+                    <option value="0">0</option>
+                    <option value="1000">1000</option>
+                    <option value="1245">1245</option>
+                </select>
+            </td>
+            <td id="comp-hill-old">0</td>
+            <td id="comp-hill-new">0</td>
+            <td id="comp-hill-diff">0</td>
+        </tr>
+        
+        <!-- PARADEEP PORT ALLOWANCE -->
+        <tr>
+            <td>
+                Paradeep Port All. 
+                <select class="comp-paradeep" style="width: 80px; margin-left: 5px; font-size: 11px;">
+                    <option value="0">0</option>
+                </select>
+            </td>
+            <td id="comp-paradeep-old">0</td>
+            <td id="comp-paradeep-new">0</td>
+            <td id="comp-paradeep-diff">0</td>
+        </tr>
+        
+        <!-- GROSS SALARY -->
+        <tr class="total">
+            <td>GROSS SALARY</td>
+            <td id="comp-gross-old">0</td>
+            <td id="comp-gross-new">0</td>
+            <td id="comp-gross-diff">0</td>
+        </tr>
+        
+        <!-- PF/NPS DEDUCTION -->
+        <tr>
+            <td>PF/NPS DEDUCTION</td>
+            <td id="comp-pf-old">0</td>
+            <td id="comp-pf-new">0</td>
+            <td id="comp-pf-diff">0</td>
+        </tr>
+        
+        <!-- NET SALARY -->
+        <tr class="total">
+            <td>NET SALARY BEFORE OTHER DEDUCTION</td>
+            <td id="comp-net-old">0</td>
+            <td id="comp-net-new">0</td>
+            <td id="comp-net-diff">0</td>
+        </tr>
+    </table>
+    </div>
+</div>
+
+  <div style="display: flex; justify-content: center; gap: 20px; grid-column: 1 / span 3;">
+          <button class="btn btn-calculate" onclick="calculateArrears()">Calculate Arrears</button>
+            <button class="btn btn-calculate" onclick="printSummary()" style="background-color: #38a169;">Download Summary PDF</button>
+            <button class="btn btn-calculate" onclick="printArrearSheet()" style="background-color: #805ad5;">Download Details PDF</button>
+        </div>
+
+
+    
+    <!-- Results Table (Full Width) -->
+    <div class="results-container" id="resultsContainer">
+        <table class="results-table" id="resultsTable">
+            <!-- Results table content will be generated by JavaScript -->
+        </table>
+    </div>
+    
+    <!-- Footer -->
+    <div class="footer">
+        <p>© 2025 NeerWageCalc - GIPSA Wage Revision 2022 Arrears Calculator</p>
+    </div>
+</div>
+
+
+    <script>
+        // Salary configuration data
+        const salaryConfig = {
+            // Basic pay mapping between old and new systems
+            basicPayMapping: [
+                {oldBasic: 50925, newBasic: 82485},
+                {oldBasic: 53425, newBasic: 86535},
+                {oldBasic: 55925, newBasic: 90585},
+                {oldBasic: 58425, newBasic: 94635},
+                {oldBasic: 60925, newBasic: 98685},
+                {oldBasic: 63425, newBasic: 102735},
+                {oldBasic: 65925, newBasic: 106785},
+                {oldBasic: 68425, newBasic: 110835},
+                {oldBasic: 70925, newBasic: 114885},
+                {oldBasic: 73425, newBasic: 118935},
+                {oldBasic: 75925, newBasic: 122985},
+                {oldBasic: 78425, newBasic: 127035},
+                {oldBasic: 80925, newBasic: 131085},
+                {oldBasic: 83425, newBasic: 135135},
+                {oldBasic: 85925, newBasic: 139185},
+                {oldBasic: 88635, newBasic: 143575},
+                {oldBasic: 91345, newBasic: 147965},
+                {oldBasic: 94055, newBasic: 152355},
+                {oldBasic: 96765, newBasic: 156745},
+                {oldBasic: 99475, newBasic: 161135},
+                {oldBasic: 102185, newBasic: 165525},
+                {oldBasic: 104895, newBasic: 169915},
+                {oldBasic: 105755, newBasic: 171305},
+                {oldBasic: 107605, newBasic: 174305},
+                {oldBasic: 109325, newBasic: 177090},
+                {oldBasic: 110315, newBasic: 178695},
+                {oldBasic: 112895, newBasic: 182875},
+                {oldBasic: 113025, newBasic: 183085},
+                {oldBasic: 115735, newBasic: 187475},
+                {oldBasic: 116465, newBasic: 188660},
+                {oldBasic: 120035, newBasic: 194445},
+                {oldBasic: 123605, newBasic: 200230},
+                {oldBasic: 127175, newBasic: 206015},
+                {oldBasic: 130745, newBasic: 211800},
+                {oldBasic: 134315, newBasic: 217585},
+                {oldBasic: 138335, newBasic: 224100},
+                {oldBasic: 142355, newBasic: 230615},
+                {oldBasic: 142505, newBasic: 230855},
+                {oldBasic: 146375, newBasic: 237130},
+                {oldBasic: 146675, newBasic: 237610},
+                {oldBasic: 150395, newBasic: 243645},
+                {oldBasic: 150845, newBasic: 244365},
+                {oldBasic: 154415, newBasic: 250160},
+                {oldBasic: 155015, newBasic: 251120},
+                {oldBasic: 158435, newBasic: 256675},
+                {oldBasic: 159185, newBasic: 257875},
+                {oldBasic: 163355, newBasic: 264630},
+                {oldBasic: 167525, newBasic: 271385},
+                {oldBasic: 167825, newBasic: 271870},
+                {oldBasic: 171695, newBasic: 278140},
+                {oldBasic: 172715, newBasic: 279790},
+                {oldBasic: 177785, newBasic: 288005},
+                {oldBasic: 182855, newBasic: 296220},
+                {oldBasic: 187925, newBasic: 304435},
+                {oldBasic: 192995, newBasic: 312650}
+            ],
+            
+            // FPA slabs mapping between old and new systems
+            fpaMapping: [
+                {oldFpa: 2500, newFpa: 4050},
+                {oldFpa: 2710, newFpa: 4390},
+                {oldFpa: 3570, newFpa: 5785},
+                {oldFpa: 3570, newFpa: 5785},
+                {oldFpa: 4020, newFpa: 6515},
+                {oldFpa: 4170, newFpa: 6755},
+                {oldFpa: 5070, newFpa: 8215}
+            ],
+            
+            // DA rates for old system
+            daRatesOld: [
+                { period: "Aug 2022 - Oct 2022", rate: 42.08 },
+                { period: "Nov 2022 - Jan 2023", rate: 44.48 },
+                { period: "Feb 2023 - Apr 2023", rate: 47.04 },
+                { period: "May 2023 - Jul 2023", rate: 47.68 },
+                { period: "Aug 2023 - Oct 2023", rate: 50.56 },
+                { period: "Nov 2023 - Jan 2024", rate: 55.44 },
+                { period: "Feb 2024 - Apr 2024", rate: 55.36 },
+                { period: "May 2024 - Jul 2024", rate: 55.68 },
+                { period: "Aug 2024 - Oct 2024", rate: 57.28 },
+                { period: "Nov 2024 - Jan 2025", rate: 60.72 },
+                { period: "Feb 2025 - Apr 2025", rate: 62.56 },
+                { period: "May 2025 - Jul 2025", rate: 60.96 },
+                { period: "Aug 2025 - Oct 2025", rate: 62.48 },
+		{ period: "Nov 2025 - Jan 2026", rate: 66.24 }
+            ],
+            
+            // DA rates for revised system
+            daRatesRevised: [
+                { period: "Aug 2022 - Oct 2022", rate: 0.00 },
+                { period: "Nov 2022 - Jan 2023", rate: 1.80 },
+                { period: "Feb 2023 - Apr 2023", rate: 3.72 },
+                { period: "May 2023 - Jul 2023", rate: 4.20 },
+                { period: "Aug 2023 - Oct 2023", rate: 6.36 },
+                { period: "Nov 2023 - Jan 2024", rate: 10.02 },
+                { period: "Feb 2024 - Apr 2024", rate: 9.96 },
+                { period: "May 2024 - Jul 2024", rate: 10.20 },
+                { period: "Aug 2024 - Oct 2024", rate: 11.40 },
+                { period: "Nov 2024 - Jan 2025", rate: 13.98 },
+                { period: "Feb 2025 - Apr 2025", rate: 15.36 },
+                { period: "May 2025 - Jul 2025", rate: 14.16 },
+                { period: "Aug 2025 - Oct 2025", rate: 15.30 },
+		{ period: "Nov 2025 - Jan 2026", rate: 18.12 }
+            ],
+            
+            // HRA and CCA capping values
+            hraCapsOld: { 7: 6370, 8: 6620, 10: 7840 },
+            ccaCapsOld: { 2.0: 1445, 2.5: 1865, 3.0: 1960 },
+            hraCapsRevised: { 7: 10500, 8: 11000, 10: 13000 },
+            ccaCapsRevised: { 2.0: 2400, 2.5: 3100, 3.0: 3300 },
+            
+            // Transport allowance values
+            transportOld: 1960,
+            transportRevised: 3300
+        };
+        
+        // Variables to store summary data
+        let summaryData = {
+            basic: { old: 0, new: 0, diff: 0 },
+            da: { old: 0, new: 0, diff: 0 },
+            hra: { old: 0, new: 0, diff: 0 },
+            cca: { old: 0, new: 0, diff: 0 },
+            transport: { old: 0, new: 0, diff: 0 },
+            fpa: { old: 0, new: 0, diff: 0 },
+            medical: { old: 0, new: 0, diff: 0 },
+            leave: { old: 0, new: 0, diff: 0 },
+            transfer: { old: 0, new: 0, diff: 0 },
+            pf: { old: 0, new: 0, diff: 0 },
+            total: { old: 0, new: 0, diff: 0 },
+            grandTotal: { old: 0, new: 0, diff: 0 }
+        };
+
+        // Global variable to store monthly data for calculations
+        let monthlyData = [];
+
+        // Function to update the summary table
+        function updateSummaryTable() {
+            // Update basic components
+            document.getElementById('sum-basic-old').textContent = summaryData.basic.old.toLocaleString('en-IN');
+            document.getElementById('sum-basic-new').textContent = summaryData.basic.new.toLocaleString('en-IN');
+            document.getElementById('sum-basic-diff').textContent = summaryData.basic.diff.toLocaleString('en-IN');
+            
+            document.getElementById('sum-da-old').textContent = summaryData.da.old.toLocaleString('en-IN');
+            document.getElementById('sum-da-new').textContent = summaryData.da.new.toLocaleString('en-IN');
+            document.getElementById('sum-da-diff').textContent = summaryData.da.diff.toLocaleString('en-IN');
+            
+            document.getElementById('sum-hra-old').textContent = summaryData.hra.old.toLocaleString('en-IN');
+            document.getElementById('sum-hra-new').textContent = summaryData.hra.new.toLocaleString('en-IN');
+            document.getElementById('sum-hra-diff').textContent = summaryData.hra.diff.toLocaleString('en-IN');
+            
+            document.getElementById('sum-cca-old').textContent = summaryData.cca.old.toLocaleString('en-IN');
+            document.getElementById('sum-cca-new').textContent = summaryData.cca.new.toLocaleString('en-IN');
+            document.getElementById('sum-cca-diff').textContent = summaryData.cca.diff.toLocaleString('en-IN');
+            
+            document.getElementById('sum-transport-old').textContent = summaryData.transport.old.toLocaleString('en-IN');
+            document.getElementById('sum-transport-new').textContent = summaryData.transport.new.toLocaleString('en-IN');
+            document.getElementById('sum-transport-diff').textContent = summaryData.transport.diff.toLocaleString('en-IN');
+            
+            document.getElementById('sum-fpa-old').textContent = summaryData.fpa.old.toLocaleString('en-IN');
+            document.getElementById('sum-fpa-new').textContent = summaryData.fpa.new.toLocaleString('en-IN');
+            document.getElementById('sum-fpa-diff').textContent = summaryData.fpa.diff.toLocaleString('en-IN');
+            
+            // Calculate total
+            summaryData.total.old = summaryData.basic.old + summaryData.da.old + summaryData.hra.old + 
+                        summaryData.cca.old + summaryData.transport.old + summaryData.fpa.old;
+            summaryData.total.new = summaryData.basic.new + summaryData.da.new + summaryData.hra.new + 
+                        summaryData.cca.new + summaryData.transport.new + summaryData.fpa.new;
+            summaryData.total.diff = summaryData.total.new - summaryData.total.old;
+            
+            document.getElementById('sum-total-old').textContent = summaryData.total.old.toLocaleString('en-IN');
+            document.getElementById('sum-total-new').textContent = summaryData.total.new.toLocaleString('en-IN');
+            document.getElementById('sum-total-diff').textContent = summaryData.total.diff.toLocaleString('en-IN');
+            
+            // Update additional components
+            document.getElementById('sum-medical-old').textContent = summaryData.medical.old.toLocaleString('en-IN');
+            document.getElementById('sum-medical-new').textContent = summaryData.medical.new.toLocaleString('en-IN');
+            document.getElementById('sum-medical-diff').textContent = summaryData.medical.diff.toLocaleString('en-IN');
+            
+            document.getElementById('sum-leave-old').textContent = summaryData.leave.old.toLocaleString('en-IN');
+            document.getElementById('sum-leave-new').textContent = summaryData.leave.new.toLocaleString('en-IN');
+            document.getElementById('sum-leave-diff').textContent = summaryData.leave.diff.toLocaleString('en-IN');
+            
+            document.getElementById('sum-transfer-old').textContent = summaryData.transfer.old.toLocaleString('en-IN');
+            document.getElementById('sum-transfer-new').textContent = summaryData.transfer.new.toLocaleString('en-IN');
+            document.getElementById('sum-transfer-diff').textContent = summaryData.transfer.diff.toLocaleString('en-IN');
+            
+            // PF/NPS should always be displayed as negative values since they are deductions
+            document.getElementById('sum-pf-old').textContent = '-' + Math.abs(summaryData.pf.old).toLocaleString('en-IN');
+            document.getElementById('sum-pf-new').textContent = '-' + Math.abs(summaryData.pf.new).toLocaleString('en-IN');
+            
+            // The difference should show the change in deduction (negative if deduction increased)
+            const pfDiffDisplay = summaryData.pf.new - summaryData.pf.old;
+            document.getElementById('sum-pf-diff').textContent = (pfDiffDisplay > 0 ? '-' : '+') + Math.abs(pfDiffDisplay).toLocaleString('en-IN');
+            
+            // Calculate grand total (all components minus PF/NPS)
+            const grandTotalOld = summaryData.total.old + summaryData.medical.old + summaryData.leave.old + summaryData.transfer.old - summaryData.pf.old;
+            const grandTotalNew = summaryData.total.new + summaryData.medical.new + summaryData.leave.new + summaryData.transfer.new - summaryData.pf.new;
+            const grandTotalDiff = grandTotalNew - grandTotalOld;
+            
+            document.getElementById('sum-grand-total-old').textContent = grandTotalOld.toLocaleString('en-IN');
+            document.getElementById('sum-grand-total-new').textContent = grandTotalNew.toLocaleString('en-IN');
+            document.getElementById('sum-grand-total-diff').textContent = grandTotalDiff.toLocaleString('en-IN');
+            
+// Calculate income tax with 4% cess
+const incomeTaxSlab = parseInt(document.getElementById('incomeTaxSlab').value);
+const taxBase = summaryData.total.diff;
+const baseTax = Math.round(taxBase * incomeTaxSlab / 100);
+const cess = Math.round(baseTax * 4 / 100);
+const incomeTax = baseTax + cess;
+            
+            document.getElementById('sum-income-tax').textContent = incomeTax.toLocaleString('en-IN');
+            
+            // Calculate net payable
+            const netPayable = grandTotalDiff - incomeTax;
+            document.getElementById('sum-net-payable').textContent = netPayable.toLocaleString('en-IN');
+
+    // ADD THIS LINE to update the prominent display
+    document.getElementById('net-payable-display').textContent = '₹' + netPayable.toLocaleString('en-IN');
+
+// At the end of the updateSummaryTable() function, add:
+updateCompanyContributionAndTotalBenefit();
+
+}
+
+
+// Function to calculate and update company contribution and total benefit
+function updateCompanyContributionAndTotalBenefit() {
+    const subscriptionType = document.getElementById('subscriptionType').value;
+    
+    let totalContribution = 0;
+    
+    if (subscriptionType === 'nps') {
+        // NPS: Total contribution arrears (Employee 10% + Company 14% of Basic+DA)
+        const oldTotalContribution = (summaryData.basic.old + summaryData.da.old) * 0.20; // 10% employee + 10% company (old)
+        const newTotalContribution = (summaryData.basic.new + summaryData.da.new) * 0.24; // 10% employee + 14% company (new)
+        totalContribution = newTotalContribution - oldTotalContribution;
+        
+        document.getElementById('company-contribution-label').textContent = 'Contribution (Arrears) to NPS';
+    } else if (subscriptionType === 'pf') {
+        // PF: Total contribution arrears (Employee 10% + Company 10% of Basic)
+        const oldTotalContribution = summaryData.basic.old * 0.20; // 10% employee + 10% company
+        const newTotalContribution = summaryData.basic.new * 0.20; // 10% employee + 10% company
+        totalContribution = newTotalContribution - oldTotalContribution;
+        
+        document.getElementById('company-contribution-label').textContent = 'Contribution (Arrears) to PF';
+    }
+    
+    // Get net payable amount (Cash In Hand)
+    const netPayableElement = document.getElementById('sum-net-payable');
+    const netPayableText = netPayableElement.textContent.replace(/[^\d.-]/g, '');
+    const netPayable = parseFloat(netPayableText) || 0;
+    
+    // Calculate total benefit (Cash In Hand + Total PF/NPS Contribution)
+    const totalBenefit = netPayable + totalContribution;
+    
+    // Update displays with direct numerical values
+    document.getElementById('company-contribution-display').textContent = '₹' + Math.round(totalContribution).toLocaleString('en-IN');
+    document.getElementById('total-benefit-display').textContent = '₹' + Math.round(totalBenefit).toLocaleString('en-IN');
+}
+
+
+
+
+
+
+
+
+       
+
+// Function to calculate Medical Lump Sum
+function calculateMedicalLumpSum() {
+    summaryData.medical = { old: 0, new: 0, diff: 0 };
+    
+    const selectedYears = Array.from(document.querySelectorAll('input[name="medicalYear"]:checked')).map(cb => cb.value);
+    
+    selectedYears.forEach(year => {
+        // Find January basic for the selected year
+        const janBasic = findJanuaryBasic(year);
+        
+        let oldAmount, newAmount;
+        
+        if (janBasic <= 91345) {
+            oldAmount = 19600;
+            newAmount = 32400;
+        } else {
+            oldAmount = 29400;
+            newAmount = 48500;
+        }
+        
+        // For 2022, only August to December (5 months) are applicable
+        if (year === "2022") {
+            // Full year would be 12 months, but we only have 5 months (Aug-Dec)
+            // So multiply by 5/12
+            oldAmount = Math.round(oldAmount * 5 / 12);
+            newAmount = Math.round(newAmount * 5 / 12);
+        }
+        
+        summaryData.medical.old += oldAmount;
+        summaryData.medical.new += newAmount;
+    });
+    
+    summaryData.medical.diff = summaryData.medical.new - summaryData.medical.old;
+}
+
+        // Helper function to find January basic for a given year
+        function findJanuaryBasic(year) {
+            // Find the January basic for the given year
+            const janMonthYear = `Jan ${year}`;
+            const janData = monthlyData.find(item => item.monthYear === janMonthYear);
+            
+            if (janData) {
+                return janData.oldBasic;
+            }
+            
+            // If not found, use the starting basic
+            return parseInt(document.getElementById('startBasic').value);
+        }
+
+// Function to calculate Leave Encashment
+function calculateLeaveEncashment() {
+    summaryData.leave = { old: 0, new: 0, diff: 0 };
+    
+    const leave2022 = document.getElementById('leave2022').value;
+    const leave2024 = document.getElementById('leave2024').value;
+    const leave2026 = document.getElementById('leave2026').value;
+    
+    // Calculate for each leave period if availed
+    if (leave2022 !== "Not Availed") {
+        const encashment = calculateEncashmentForMonth(leave2022);
+        summaryData.leave.old += encashment.old;
+        summaryData.leave.new += encashment.new;
+    }
+    
+    if (leave2024 !== "Not Availed") {
+        const encashment = calculateEncashmentForMonth(leave2024);
+        summaryData.leave.old += encashment.old;
+        summaryData.leave.new += encashment.new;
+    }
+    
+    if (leave2026 !== "Not Availed") {
+        const encashment = calculateEncashmentForMonth(leave2026);
+        summaryData.leave.old += encashment.old;
+        summaryData.leave.new += encashment.new;
+    }
+    
+    summaryData.leave.diff = summaryData.leave.new - summaryData.leave.old;
+}
+
+        // Helper function to calculate encashment for a specific month
+        function calculateEncashmentForMonth(monthYear) {
+            const [month, year] = monthYear.split(' ');
+            
+            // Find all salary components for the selected month
+            const salaryData = findSalaryForMonthYear(month, parseInt(year));
+            
+            if (salaryData) {
+                // Leave encashment is 50% of (BASIC+DA+HRA+CCA+FPA) of the month
+                const oldComponents = salaryData.oldBasic + salaryData.oldDa + salaryData.oldHra + 
+                             salaryData.oldCca + salaryData.oldFpa;
+                const newComponents = salaryData.newBasic + salaryData.newDa + salaryData.newHra + 
+                             salaryData.newCca + salaryData.newFpa;
+                
+                return {
+                    old: Math.round(oldComponents * 0.5),
+                    new: Math.round(newComponents * 0.5)
+                };
+            }
+            
+            return { old: 0, new: 0 };
+        }
+
+        // Function to calculate Transfer Grant
+// Function to calculate Transfer Grant
+function calculateTransferGrant() {
+    summaryData.transfer = { old: 0, new: 0, diff: 0 };
+    
+    // Get all transfer grant months
+    const transferGrantMonths = [];
+    
+    // Get from default row
+    const defaultRow = document.getElementById('defaultTransferGrantRow');
+    const defaultMonth = defaultRow.querySelector('.transfer-grant-month').value;
+    if (defaultMonth && defaultMonth !== "") {
+        transferGrantMonths.push(defaultMonth);
+    }
+    
+    // Get from additional rows
+    document.querySelectorAll('#transferGrantContainer .dynamic-row').forEach(row => {
+        const month = row.querySelector('.transfer-grant-month').value;
+        if (month && month !== "") {
+            transferGrantMonths.push(month);
+        }
+    });
+    
+    // Calculate for each transfer grant month
+    transferGrantMonths.forEach(transferMonth => {
+        const [month, year] = transferMonth.split(' ');
+        
+        // Find the basic pay for the selected month
+        const basicData = findBasicForMonthYear(month, parseInt(year));
+        
+        if (basicData) {
+            // Transfer Grant is equal to basic pay of the month in which it is availed
+            summaryData.transfer.old += basicData.oldBasic;
+            summaryData.transfer.new += basicData.newBasic;
+        }
+    });
+    
+    summaryData.transfer.diff = summaryData.transfer.new - summaryData.transfer.old;
+}
+
+  // Function to calculate PF/NPS contributions
+function calculatePfNps() {
+    summaryData.pf = { old: 0, new: 0, diff: 0 };
+    
+    const subscriptionType = document.getElementById('subscriptionType').value;
+    
+    if (subscriptionType === 'nps') {
+        // NPS: Employee contributes 10% of (Basic + DA) in both old and new systems
+        summaryData.pf.old = Math.round((summaryData.basic.old + summaryData.da.old) * 0.1);
+        summaryData.pf.new = Math.round((summaryData.basic.new + summaryData.da.new) * 0.1);
+    } else if (subscriptionType === 'pf') {
+        // PF: Employee contributes 10% of Basic only
+        summaryData.pf.old = Math.round(summaryData.basic.old * 0.1);
+        summaryData.pf.new = Math.round(summaryData.basic.new * 0.1);
+    }
+    
+    summaryData.pf.diff = summaryData.pf.new - summaryData.pf.old;
+}
+
+        // Helper function to get new basic from old basic
+        function getNewBasic(oldBasic) {
+            const mapping = salaryConfig.basicPayMapping.find(item => item.oldBasic === oldBasic);
+            return mapping ? mapping.newBasic : 0;
+        }
+        
+        // Helper function to get new FPA from old FPA
+        function getNewFpa(oldFpa) {
+            const mapping = salaryConfig.fpaMapping.find(item => item.oldFpa === oldFpa);
+            return mapping ? mapping.newFpa : 0;
+        }
+
+// Function to generate month options with optional start and end parameters
+function generateMonthOptions(startMonth = null, endMonth = null) {
+    // Use selected start month or default to the actual selected start month
+    const actualStartMonth = document.getElementById('startMonth').value;
+    const startDate = startMonth ? parseMonthYear(startMonth) : parseMonthYear(actualStartMonth || "Aug 2022");
+    
+    // Use selected end month from arrearsUpto dropdown
+    const arrearsUptoValue = document.getElementById('arrearsUpto').value;
+    const endDate = endMonth ? parseMonthYear(endMonth) : parseMonthYear(arrearsUptoValue || "Jan 2026");
+    
+    const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    
+    let options = '';
+    let currentDate = new Date(startDate);
+    
+    while (currentDate <= endDate) {
+        const month = monthNames[currentDate.getMonth()];
+        const year = currentDate.getFullYear();
+        const monthYear = `${month} ${year}`;
+        
+        options += `<option value="${monthYear}">${monthYear}</option>`;
+        
+        currentDate.setMonth(currentDate.getMonth() + 1);
+    }
+    
+    return options;
+}
+
+// Function to synchronize all month dropdowns when start month changes
+function synchronizeMonthDropdowns() {
+    const startMonth = document.getElementById('startMonth').value;
+    
+    if (!startMonth) return;
+    
+    const monthOptions = generateMonthOptions();
+    
+    // Update HRA/CCA default row
+    const defaultHraMonth = document.querySelector('#defaultHraCcaRow .allowance-month');
+    defaultHraMonth.innerHTML = '<option value="">Select Month</option>' + monthOptions;
+
+    
+    // Update Transport Allowance default row
+    const defaultTransportMonth = document.querySelector('#defaultTransportRow .transport-month');
+    defaultTransportMonth.innerHTML = '<option value="">Select Month</option>' + monthOptions;
+    defaultTransportMonth.value = startMonth;
+    
+    // Update FPA month
+    const fpaMonth = document.getElementById('fpaMonth');
+    fpaMonth.innerHTML = '<option value="">Select Month</option>' + monthOptions;
+    fpaMonth.value = startMonth;
+    
+    // Update Transfer Grant default row
+    const defaultTransferMonth = document.querySelector('#defaultTransferGrantRow .transfer-grant-month');
+    defaultTransferMonth.innerHTML = '<option value="">Select Month</option>' + monthOptions;
+
+    
+    // Clear and reset additional rows in containers
+    resetAdditionalRows();
+}
+
+// Function to reset additional rows when start month changes
+// Function to reset additional rows when start month changes
+function resetAdditionalRows() {
+    // Clear increment container (DO NOT add any rows automatically)
+    const incrementContainer = document.getElementById('incrementContainer');
+    incrementContainer.innerHTML = '';
+    
+    // Clear other containers
+    document.getElementById('hraCcaContainer').innerHTML = '';
+    document.getElementById('transportContainer').innerHTML = '';
+    document.getElementById('transferGrantContainer').innerHTML = '';
+}
+
+
+
+        // Helper function to parse month-year string to Date object
+        function parseMonthYear(monthYear) {
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const [month, year] = monthYear.split(' ');
+            return new Date(parseInt(year), months.indexOf(month));
+        }
+
+        // Helper function to compare two month-year strings
+function compareMonths(a, b) {
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const [monthA, yearA] = a.split(' ');
+    const [monthB, yearB] = b.split(' ');
+    const dateA = new Date(parseInt(yearA), months.indexOf(monthA));
+    const dateB = new Date(parseInt(yearB), months.indexOf(monthB));
+    return dateA - dateB;
+}
+
+
+// Function to populate arrears upto months based on selected year
+function populateArrearsUptoMonths() {
+    const yearSelect = document.getElementById('arrearsUptoYear');
+    const monthSelect = document.getElementById('arrearsUptoMonth');
+    const selectedYear = yearSelect.value;
+    
+    // Clear existing options
+    monthSelect.innerHTML = '';
+    
+    // Define available months
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    
+    if (selectedYear === "2022") {
+        // 2022: Only from August to December
+        for (let i = 7; i <= 11; i++) {
+            const option = document.createElement('option');
+            option.value = months[i];
+            option.textContent = months[i];
+            monthSelect.appendChild(option);
+        }
+        monthSelect.value = "Aug";
+    } else if (selectedYear === "2026") {
+        // 2026: Only January
+        const option = document.createElement('option');
+        option.value = "Jan";
+        option.textContent = "Jan";
+        option.selected = true;
+        monthSelect.appendChild(option);
+    } else {
+        // 2023, 2024, 2025: All months
+        months.forEach(month => {
+            const option = document.createElement('option');
+            option.value = month;
+            option.textContent = month;
+            monthSelect.appendChild(option);
+        });
+        monthSelect.value = "Jan";
+    }
+    
+    // Update hidden input
+    document.getElementById('arrearsUpto').value = `${monthSelect.value} ${selectedYear}`;
+}
+
+// Function to setup arrears upto dropdown event listeners
+function setupArrearsUptoListeners() {
+    const yearSelect = document.getElementById('arrearsUptoYear');
+    const monthSelect = document.getElementById('arrearsUptoMonth');
+    
+    yearSelect.addEventListener('change', function() {
+        populateArrearsUptoMonths();
+        // Trigger recalculation if needed
+        if (document.getElementById('resultsContainer').style.display === 'block') {
+            calculateArrears();
+        }
+    });
+    
+    monthSelect.addEventListener('change', function() {
+        const year = document.getElementById('arrearsUptoYear').value;
+        document.getElementById('arrearsUpto').value = `${monthSelect.value} ${year}`;
+        // Trigger recalculation if needed
+        if (document.getElementById('resultsContainer').style.display === 'block') {
+            calculateArrears();
+        }
+    });
+}
+
+        
+        // Function to populate dropdowns with basic pay options
+        function populateBasicPayDropdowns() {
+            const basicOptions = salaryConfig.basicPayMapping.map(slab => 
+                `<option value="${slab.oldBasic}">₹${slab.oldBasic.toLocaleString('en-IN')}</option>`
+            ).join('');
+            
+            // Populate all basic pay dropdowns
+            document.querySelectorAll('.green:not(.hra-select):not(.cca-select)').forEach(dropdown => {
+                dropdown.innerHTML = '<option value="">Select Basic Pay</option>' + basicOptions;
+            });
+            
+            // Set default value for starting basic (use the first value in the array)
+            document.getElementById('startBasic').value = salaryConfig.basicPayMapping[0].oldBasic;
+        }
+                
+        // Function to populate FPA dropdowns
+        function populateFpaDropdowns() {
+            const fpaOptions = '<option value="0">Select FPA Slab</option>' + 
+                salaryConfig.fpaMapping.map((slab, index) => 
+                    `<option value="${slab.oldFpa}">₹${slab.oldFpa.toLocaleString('en-IN')}</option>`
+                ).join('');
+            
+            // Add FPA options to relevant dropdowns
+            document.getElementById('fpaSlab').innerHTML = fpaOptions;
+        }
+                
+// Function to add a new increment row
+
+function addIncrementRow() {
+    const container = document.getElementById('incrementContainer');
+    const rows = container.querySelectorAll('.dynamic-row');
+    let lastMonth = document.getElementById('startMonth').value;
+    let lastBasic = parseInt(document.getElementById('startBasic').value);
+    
+    // Find the latest month and basic from existing rows
+    rows.forEach(row => {
+        const rowMonth = row.querySelector('.increment-month').value;
+        const rowBasic = parseInt(row.querySelector('.increment-basic').value);
+        
+        if (rowMonth && compareMonths(rowMonth, lastMonth) > 0) {
+            lastMonth = rowMonth;
+            lastBasic = rowBasic;
+        }
+    });
+
+    // Calculate next month (same month, next year)
+    let nextMonth = "";
+    if (lastMonth) {
+        const [month, year] = lastMonth.split(' ');
+        const nextYear = parseInt(year) + 1;
+        nextMonth = `${month} ${nextYear}`;
+    }
+
+    // Find the index of the current basic in the mapping
+    const basicIndex = salaryConfig.basicPayMapping.findIndex(item => item.oldBasic === lastBasic);
+    
+    // Get the immediate next basic slab
+    let nextBasic = "";
+    if (basicIndex >= 0 && basicIndex < salaryConfig.basicPayMapping.length - 1) {
+        nextBasic = salaryConfig.basicPayMapping[basicIndex + 1].oldBasic;
+    }
+
+    // Generate options starting from the next basic slab
+    let nextBasicOptions = '';
+    if (basicIndex >= 0 && basicIndex < salaryConfig.basicPayMapping.length - 1) {
+        for (let i = basicIndex + 1; i < salaryConfig.basicPayMapping.length; i++) {
+            const slab = salaryConfig.basicPayMapping[i];
+            nextBasicOptions += `<option value="${slab.oldBasic}">₹${slab.oldBasic.toLocaleString('en-IN')}</option>`;
+        }
+    }
+
+    const newRow = document.createElement('div');
+    newRow.className = 'dynamic-row';
+    newRow.innerHTML = `
+        <div class="input-group">
+            <select class="purple increment-month">
+                <option value="">Select Month</option>
+                ${generateMonthOptions(lastMonth)}
+            </select>
+            <select class="green increment-basic">
+                <option value="">Select Basic Pay</option>
+                ${nextBasicOptions}
+            </select>
+            <button class="btn btn-remove" onclick="this.parentElement.parentElement.remove()">X</button>
+        </div>
+    `;
+    container.appendChild(newRow);
+    
+    // Set default values after adding the row to DOM
+    const monthSelect = newRow.querySelector('.increment-month');
+    const basicSelect = newRow.querySelector('.increment-basic');
+    
+    // Set default month (same month, next year)
+    if (nextMonth && monthSelect.querySelector(`option[value="${nextMonth}"]`)) {
+        monthSelect.value = nextMonth;
+    }
+    
+    // Set default basic (immediate next slab)
+    if (nextBasic && basicSelect.querySelector(`option[value="${nextBasic}"]`)) {
+        basicSelect.value = nextBasic;
+    }
+}
+
+
+        // Function to add HRA/CCA row with month restriction
+function addHraCcaRow() {
+    const container = document.getElementById('hraCcaContainer');
+    const defaultRow = document.getElementById('defaultHraCcaRow');
+    const rows = container.querySelectorAll('.dynamic-row');
+    
+    let lastMonth = defaultRow.querySelector('.allowance-month').value;
+    
+    // Find the latest month from existing rows
+    rows.forEach(row => {
+        const rowMonth = row.querySelector('.allowance-month').value;
+        if (rowMonth && compareMonths(rowMonth, lastMonth) > 0) {
+            lastMonth = rowMonth;
+        }
+    });
+
+    const newRow = document.createElement('div');
+    newRow.className = 'dynamic-row';
+    newRow.innerHTML = `
+        <div class="input-group">
+            <select class="purple allowance-month">
+                <option value="">Select Month</option>
+                ${generateMonthOptions(lastMonth)}
+            </select>
+            <select class="yellow hra-select">
+                <option value="0">HRA: Nil</option>
+                <option value="7">HRA: 7%</option>
+                <option value="8">HRA: 8%</option>
+                <option value="10">HRA: 10%</option>
+            </select>
+            <select class="yellow cca-select">
+                <option value="0">CCA: Nil</option>
+                <option value="2.0">CCA: 2.0%</option>
+                <option value="2.5">CCA: 2.5%</option>
+                <option value="3.0">CCA: 3.0%</option>
+            </select>
+            <button class="btn btn-remove" onclick="this.parentElement.parentElement.remove()">X</button>
+        </div>
+    `;
+
+    container.appendChild(newRow);
+}
+
+
+        // Function to add Transport row with month restriction
+function addTransportRow() {
+    const container = document.getElementById('transportContainer');
+    const defaultRow = document.getElementById('defaultTransportRow');
+    const rows = container.querySelectorAll('.dynamic-row');
+    
+    let lastMonth = defaultRow.querySelector('.transport-month').value;
+    
+    // Find the latest month from existing rows
+    rows.forEach(row => {
+        const rowMonth = row.querySelector('.transport-month').value;
+        if (rowMonth && compareMonths(rowMonth, lastMonth) > 0) {
+            lastMonth = rowMonth;
+        }
+    });
+
+    const newRow = document.createElement('div');
+    newRow.className = 'dynamic-row';
+    newRow.innerHTML = `
+        <div class="input-group">
+            <select class="purple transport-month">
+                <option value="">Select Month</option>
+                ${generateMonthOptions(lastMonth)}
+            </select>
+            <select class="light-blue transport-amount">
+                <option value="0">₹0</option>
+                <option value="1960">₹1,960</option>
+            </select>
+            <button class="btn btn-remove" onclick="this.parentElement.parentElement.remove()">X</button>
+        </div>
+    `;
+
+    container.appendChild(newRow);
+}
+
+// Function to add Transfer Grant row with month restriction
+function addTransferGrantRow() {
+    const container = document.getElementById('transferGrantContainer');
+    const defaultRow = document.getElementById('defaultTransferGrantRow');
+    const rows = container.querySelectorAll('.dynamic-row');
+    
+    let lastMonth = defaultRow.querySelector('.transfer-grant-month').value;
+    
+    // Find the latest month from existing rows
+    rows.forEach(row => {
+        const rowMonth = row.querySelector('.transfer-grant-month').value;
+        if (rowMonth && compareMonths(rowMonth, lastMonth) > 0) {
+            lastMonth = rowMonth;
+        }
+    });
+
+    const newRow = document.createElement('div');
+    newRow.className = 'dynamic-row';
+    newRow.innerHTML = `
+        <div class="input-group">
+            <select class="purple transfer-grant-month">
+                <option value="">Select Month</option>
+                ${generateMonthOptions(lastMonth)}
+            </select>
+            <button class="btn btn-remove" onclick="this.parentElement.parentElement.remove()">X</button>
+        </div>
+    `;
+
+    container.appendChild(newRow);
+}
+                
+// Function to toggle subscription type
+function toggleSubscription(button, type) {
+    document.querySelectorAll('.toggle-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    button.classList.add('active');
+    document.getElementById('subscriptionType').value = type;
+    
+    // Update company contribution and total benefit when subscription type changes
+    updateCompanyContributionAndTotalBenefit();
+}
+
+        // Helper function to get old DA rate for a given month and year
+        function getDaRateOld(month, year) {
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const currentMonthIndex = months.indexOf(month);
+            const currentYear = parseInt(year);
+            
+            for (const rate of salaryConfig.daRatesOld) {
+                const [periodStart, periodEnd] = rate.period.split(' - ');
+                const [startMonth, startYear] = periodStart.split(' ');
+                const [endMonth, endYear] = periodEnd.split(' ');
+                
+                const startMonthIndex = months.indexOf(startMonth);
+                const endMonthIndex = months.indexOf(endMonth);
+                const periodStartYear = parseInt(startYear);
+                const periodEndYear = parseInt(endYear);
+                
+                // Check if current month/year falls within this period
+                if (currentYear === periodStartYear && currentYear === periodEndYear) {
+                    if (currentMonthIndex >= startMonthIndex && currentMonthIndex <= endMonthIndex) {
+                        return rate.rate;
+                    }
+                } 
+                // Handle cross-year periods (like Nov 2022 - Jan 2023)
+                else if (currentYear === periodStartYear && currentMonthIndex >= startMonthIndex) {
+                    return rate.rate;
+                }
+                else if (currentYear === periodEndYear && currentMonthIndex <= endMonthIndex) {
+                    return rate.rate;
+                }
+            }
+            return 0;
+        }
+
+        function getDaRateRevised(month, year) {
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const currentMonthIndex = months.indexOf(month);
+            const currentYear = parseInt(year);
+            
+            for (const rate of salaryConfig.daRatesRevised) {
+                const [periodStart, periodEnd] = rate.period.split(' - ');
+                const [startMonth, startYear] = periodStart.split(' ');
+                const [endMonth, endYear] = periodEnd.split(' ');
+                
+                const startMonthIndex = months.indexOf(startMonth);
+                const endMonthIndex = months.indexOf(endMonth);
+                const periodStartYear = parseInt(startYear);
+                const periodEndYear = parseInt(endYear);
+                
+                // Check if current month/year falls within this period
+                if (currentYear === periodStartYear && currentYear === periodEndYear) {
+                    if (currentMonthIndex >= startMonthIndex && currentMonthIndex <= endMonthIndex) {
+                        return rate.rate;
+                    }
+                } 
+                // Handle cross-year periods (like Nov 2022 - Jan 2023)
+                else if (currentYear === periodStartYear && currentMonthIndex >= startMonthIndex) {
+                    return rate.rate;
+                }
+                else if (currentYear === periodEndYear && currentMonthIndex <= endMonthIndex) {
+                    return rate.rate;
+                }
+            }
+            return 0;
+        }
+
+        // Function to calculate arrears with Sequential Change Approach
+        function calculateArrears() {
+
+
+
+            document.getElementById('resultsContainer').style.display = 'block';
+            
+
+ // Show the summary section, cards, and download buttons
+    document.querySelector('.tabbed-wrapper').style.display = 'block';
+    document.querySelector('.card-container').style.display = 'flex';
+    
+    // Show the download buttons (they have inline styles)
+    const downloadButtons = document.querySelectorAll('.btn-calculate');
+    downloadButtons.forEach(button => {
+        if (button.textContent.includes('Download')) {
+            button.style.display = 'inline-flex';
+        }
+    });
+
+            // Reset monthly data
+            monthlyData = [];            
+            const resultsTable = document.getElementById('resultsTable');
+
+resultsTable.innerHTML = `
+    <tr>
+        <th rowspan="2">Month & Year</th>
+        <th colspan="10" class="section-header">Existing System</th>
+        <th colspan="10" class="section-header">Revised System</th>
+        <th colspan="3" class="section-header">Difference Amount</th>
+    </tr>
+    <tr>
+        <th>Basic</th>
+        <th>DA%</th>
+        <th>DA Amt</th>
+        <th>HRA</th>
+        <th>CCA</th>
+        <th>Trans All</th>
+        <th>FPA</th>
+        <th>PF/NPS</th>
+        <th>Gross</th>
+        <th>Net Amount</th>
+        <th>Basic</th>
+        <th>DA%</th>
+        <th>DA Amt</th>
+        <th>HRA</th>
+        <th>CCA</th>
+        <th>Trans All</th>
+        <th>FPA</th>
+        <th>PF/NPS</th>
+        <th>Gross</th>
+        <th>Net Amount</th>
+        <th>PF/NPS</th>
+        <th>Gross</th>
+        <th>Net Amount</th>
+    </tr>
+`;
+            
+            // Get starting values
+            const startMonth = document.getElementById('startMonth').value;
+            const startBasic = parseInt(document.getElementById('startBasic').value);
+            
+            let currentBasic = startBasic;
+            let currentNewBasic = getNewBasic(startBasic);
+            
+            // Get and sort increment data
+            const incrementData = [];
+            document.querySelectorAll('#incrementContainer .dynamic-row').forEach(row => {
+                const month = row.querySelector('.increment-month').value;
+                const basic = parseInt(row.querySelector('.increment-basic').value);
+                if (month && basic) {
+                    incrementData.push({ month, basic });
+                }
+            });
+            incrementData.sort((a, b) => compareMonths(a.month, b.month));
+            
+            // Get HRA/CCA data
+            const hraCcaData = [];
+            const defaultHraRow = document.getElementById('defaultHraCcaRow');
+            if (defaultHraRow) {
+                const month = defaultHraRow.querySelector('.allowance-month').value;
+                const hraPercent = parseFloat(defaultHraRow.querySelector('.hra-select').value);
+                const ccaPercent = parseFloat(defaultHraRow.querySelector('.cca-select').value);
+                if (month) {
+                    hraCcaData.push({ month, hraPercent, ccaPercent });
+                }
+            }
+            document.querySelectorAll('#hraCcaContainer .dynamic-row').forEach(row => {
+                const month = row.querySelector('.allowance-month').value;
+                const hraPercent = parseFloat(row.querySelector('.hra-select').value);
+                const ccaPercent = parseFloat(row.querySelector('.cca-select').value);
+                if (month) {
+                    hraCcaData.push({ month, hraPercent, ccaPercent });
+                }
+            });
+            hraCcaData.sort((a, b) => compareMonths(a.month, b.month));
+            
+            // Get Transport data
+            const transportData = [];
+            const defaultTransportRow = document.getElementById('defaultTransportRow');
+            if (defaultTransportRow) {
+                const month = defaultTransportRow.querySelector('.transport-month').value;
+                const amount = parseInt(defaultTransportRow.querySelector('.transport-amount').value);
+                if (month) {
+                    transportData.push({ month, amount });
+                }
+            }
+            document.querySelectorAll('#transportContainer .dynamic-row').forEach(row => {
+                const month = row.querySelector('.transport-month').value;
+                const amount = parseInt(row.querySelector('.transport-amount').value);
+                if (month) {
+                    transportData.push({ month, amount });
+                }
+            });
+            transportData.sort((a, b) => compareMonths(a.month, b.month));
+            
+            // Get FPA data
+            const fpaMonth = document.getElementById('fpaMonth').value;
+            const fpaSlab = parseInt(document.getElementById('fpaSlab').value);
+            const fpaData = fpaMonth && fpaSlab ? { month: fpaMonth, amount: fpaSlab } : null;
+
+            // Generate months array
+            const monthOptions = generateMonthOptions();
+            const months = [];
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(monthOptions, 'text/html');
+            doc.querySelectorAll('option').forEach(option => {
+                if (option.value) months.push(option.value);
+            });
+            
+            // Initialize indexes and current values for Sequential Change Approach
+            let incrementIndex = 0;
+            let hraCcaIndex = 0;
+            let transportIndex = 0;
+            
+            let currentHraPercent = 10; // Default values
+            let currentCcaPercent = 3;
+            let currentTransportAmount = 1960;
+            let currentFpaOld = 0;
+            let currentFpaRevised = 0;
+            
+            let oldGrossTotal = 0, newGrossTotal = 0, differenceTotal = 0, netDifferenceTotal = 0;
+            let yearOldGrossTotal = 0, yearNewGrossTotal = 0, yearDifferenceTotal = 0, yearNetDifferenceTotal = 0;
+            let yearBasicOld = 0, yearBasicNew = 0;
+            let yearDaOld = 0, yearDaNew = 0;
+            let yearHraOld = 0, yearHraNew = 0;
+            let yearCcaOld = 0, yearCcaNew = 0;
+            let yearTransportOld = 0, yearTransportNew = 0;
+            let yearFpaOld = 0, yearFpaNew = 0;
+            let currentYear = "2022";
+ let lastProcessedYear = "";
+
+
+            // Reset summary data
+            summaryData = {
+                basic: { old: 0, new: 0, diff: 0 },
+                da: { old: 0, new: 0, diff: 0 },
+                hra: { old: 0, new: 0, diff: 0 },
+                cca: { old: 0, new: 0, diff: 0 },
+                transport: { old: 0, new: 0, diff: 0 },
+                fpa: { old: 0, new: 0, diff: 0 },
+                entertainment: { old: 0, new: 0, diff: 0 },
+                total: { old: 0, new: 0, diff: 0 }
+            };
+
+            // *******************MONTH LOOP WITH SEQUENTIAL CHANGE APPROACH***************
+            for (let i = 0; i < months.length; i++) {
+                const monthYear = months[i];
+                const [month, year] = monthYear.split(' ');
+                
+                // SEQUENTIAL CHANGE CHECKS
+                // Check for Basic increment
+                if (incrementIndex < incrementData.length && incrementData[incrementIndex].month === monthYear) {
+                    currentBasic = incrementData[incrementIndex].basic;
+                    currentNewBasic = getNewBasic(currentBasic);
+                    incrementIndex++;
+                }
+                
+                // Check for HRA/CCA change
+                if (hraCcaIndex < hraCcaData.length && hraCcaData[hraCcaIndex].month === monthYear) {
+                    currentHraPercent = hraCcaData[hraCcaIndex].hraPercent;
+                    currentCcaPercent = hraCcaData[hraCcaIndex].ccaPercent;
+                    hraCcaIndex++;
+                }
+                
+                // Check for Transport change
+                if (transportIndex < transportData.length && transportData[transportIndex].month === monthYear) {
+                    currentTransportAmount = transportData[transportIndex].amount;
+                    transportIndex++;
+                }
+                
+                // Check for FPA change
+                if (fpaData && fpaData.month === monthYear) {
+                    currentFpaOld = fpaData.amount;
+                    currentFpaRevised = getNewFpa(fpaData.amount);
+                }
+            
+                // Get DA rates for this period - USING THE FIXED FUNCTIONS
+                const daOld = getDaRateOld(month, parseInt(year));
+                const daRevised = getDaRateRevised(month, parseInt(year));
+                
+                // Calculate DA amounts
+                const daAmtOld = Math.round(currentBasic * daOld / 100);
+                const daAmtRevised = Math.round(currentNewBasic * daRevised / 100);
+                
+                // Calculate HRA amounts with capping
+                const hraCalculatedOld = Math.round(currentBasic * currentHraPercent / 100);
+                const hraCalculatedRevised = Math.round(currentNewBasic * currentHraPercent / 100);
+
+                const hraOld = Math.min(hraCalculatedOld, salaryConfig.hraCapsOld[currentHraPercent] || 0);
+                const hraRevised = Math.min(hraCalculatedRevised, salaryConfig.hraCapsRevised[currentHraPercent] || 0);
+
+                // Calculate CCA amounts with capping
+                const ccaCalculatedOld = Math.round(currentBasic * currentCcaPercent / 100);
+                const ccaCalculatedRevised = Math.round(currentNewBasic * currentCcaPercent / 100);
+
+                const ccaOld = Math.min(ccaCalculatedOld, salaryConfig.ccaCapsOld[currentCcaPercent] || 0);
+                const ccaRevised = Math.min(ccaCalculatedRevised, salaryConfig.ccaCapsRevised[currentCcaPercent] || 0);
+
+                // Calculate transport allowance
+                let transAllOld = currentTransportAmount;
+                let transAllRevised = currentTransportAmount === salaryConfig.transportOld ? 
+                    salaryConfig.transportRevised : currentTransportAmount;
+
+                // Calculate FPA
+                const fpaOld = currentFpaOld;
+                const fpaRevised = currentFpaRevised;
+
+                // Calculate totals
+                const oldGross = currentBasic + daAmtOld + hraOld + ccaOld + transAllOld + fpaOld;
+                const newGross = currentNewBasic + daAmtRevised + hraRevised + ccaRevised + transAllRevised + fpaRevised;
+                const difference = newGross - oldGross;
+                
+                oldGrossTotal += oldGross;
+                newGrossTotal += newGross;
+                differenceTotal += difference;
+                
+                // Calculate PF/NPS
+                const subscriptionType = document.getElementById('subscriptionType').value;
+                let pfOld = 0;
+                let pfRevised = 0;
+
+                if (subscriptionType === 'nps') {
+                    // NPS: 10% of (Basic + DA)
+                    pfOld = Math.round((currentBasic + daAmtOld) * 0.1);
+                    pfRevised = Math.round((currentNewBasic + daAmtRevised) * 0.1);
+                } else if (subscriptionType === 'pf') {
+                    // PF: 10% of Basic only
+                    pfOld = Math.round(currentBasic * 0.1);
+                    pfRevised = Math.round(currentNewBasic * 0.1);
+                }
+
+                // Calculate Gross-PF
+                const grossMinusPfOld = oldGross - pfOld;
+                const grossMinusPfRevised = newGross - pfRevised;
+
+                // Calculate Net Difference
+                const netDifference = grossMinusPfRevised - grossMinusPfOld;
+                netDifferenceTotal += netDifference;
+
+                // STORE MONTHLY DATA FOR LATER USE
+                monthlyData.push({
+                    monthYear,
+                    oldBasic: currentBasic,
+                    newBasic: currentNewBasic,
+                    oldDa: daAmtOld,
+                    newDa: daAmtRevised,
+                    oldHra: hraOld,
+                    newHra: hraRevised,
+                    oldCca: ccaOld,
+                    newCca: ccaRevised,
+                    oldFpa: fpaOld,
+                    newFpa: fpaRevised,
+                    oldTransport: transAllOld,
+                    newTransport: transAllRevised
+                });
+
+                // Add to yearly totals
+                yearOldGrossTotal += oldGross;
+                yearNewGrossTotal += newGross;
+                yearDifferenceTotal += difference;
+                yearNetDifferenceTotal += netDifference;
+                yearBasicOld += currentBasic;
+                yearBasicNew += currentNewBasic;
+                yearDaOld += daAmtOld;
+                yearDaNew += daAmtRevised;
+                yearHraOld += hraOld;
+                yearHraNew += hraRevised;
+                yearCcaOld += ccaOld;
+                yearCcaNew += ccaRevised;
+                yearTransportOld += transAllOld;
+                yearTransportNew += transAllRevised;
+                yearFpaOld += fpaOld;
+                yearFpaNew += fpaRevised;
+                
+                // Accumulate summary data
+                summaryData.basic.old += currentBasic;
+                summaryData.basic.new += currentNewBasic;
+                summaryData.da.old += daAmtOld;
+                summaryData.da.new += daAmtRevised;
+                summaryData.hra.old += hraOld;
+                summaryData.hra.new += hraRevised;
+                summaryData.cca.old += ccaOld;
+                summaryData.cca.new += ccaRevised;
+                summaryData.transport.old += transAllOld;
+                summaryData.transport.new += transAllRevised;
+                summaryData.fpa.old += fpaOld;
+                summaryData.fpa.new += fpaRevised;
+                
+                // Add row to table
+                const row = document.createElement('tr');
+row.innerHTML = `
+    <td>${monthYear}</td>
+    <td>${currentBasic.toLocaleString('en-IN')}</td>
+    <td>${daOld.toFixed(2)}%</td>
+    <td>${daAmtOld.toLocaleString('en-IN')}</td>
+    <td>${hraOld.toLocaleString('en-IN')}</td>
+    <td>${ccaOld.toLocaleString('en-IN')}</td>
+    <td>${transAllOld.toLocaleString('en-IN')}</td>
+    <td>${fpaOld.toLocaleString('en-IN')}</td>
+<td class="pf-nps">${pfOld.toLocaleString('en-IN')}</td>
+<td class="gross">${oldGross.toLocaleString('en-IN')}</td>
+    <td class="net-amount">${grossMinusPfOld.toLocaleString('en-IN')}</td>
+    <td>${currentNewBasic.toLocaleString('en-IN')}</td>
+    <td>${daRevised.toFixed(2)}%</td>
+    <td>${daAmtRevised.toLocaleString('en-IN')}</td>
+    <td>${hraRevised.toLocaleString('en-IN')}</td>
+    <td>${ccaRevised.toLocaleString('en-IN')}</td>
+    <td>${transAllRevised.toLocaleString('en-IN')}</td>
+    <td>${fpaRevised.toLocaleString('en-IN')}</td>
+  
+    <td class="pf-nps">${pfRevised.toLocaleString('en-IN')}</td>
+  <td class="gross">${newGross.toLocaleString('en-IN')}</td>
+    <td class="net-amount">${grossMinusPfRevised.toLocaleString('en-IN')}</td>
+  
+    <td class="pf-nps">${(pfRevised - pfOld).toLocaleString('en-IN')}</td>
+  <td class="gross">${difference.toLocaleString('en-IN')}</td>
+    <td class="net-amount">${netDifference.toLocaleString('en-IN')}</td>
+`;
+                resultsTable.appendChild(row);
+                
+                // Check if we've reached the end of a financial year (March) or the last month
+                if (month === "Mar" || i === months.length - 1) {
+                    // Calculate PF for the year
+                    let yearPfOld = 0;
+                    let yearPfRevised = 0;
+                    
+                    if (subscriptionType === 'nps') {
+                        yearPfOld = Math.round((yearBasicOld + yearDaOld) * 0.1);
+                        yearPfRevised = Math.round((yearBasicNew + yearDaNew) * 0.1);
+                    } else if (subscriptionType === 'pf') {
+                        yearPfOld = Math.round(yearBasicOld * 0.1);
+                        yearPfRevised = Math.round(yearBasicNew * 0.1);
+                    }
+                    
+                    const yearGrossMinusPfOld = yearOldGrossTotal - yearPfOld;
+                    const yearGrossMinusPfRevised = yearNewGrossTotal - yearPfRevised;
+                    
+                    // Add subtotal row for the year
+                    const subtotalRow = document.createElement('tr');
+                    subtotalRow.className = 'subtotal';
+          subtotalRow.innerHTML = `
+         <td>FY Total</td>
+    <td>${yearBasicOld.toLocaleString('en-IN')}</td>
+    <td colspan="2">${yearDaOld.toLocaleString('en-IN')}</td>
+    <td>${yearHraOld.toLocaleString('en-IN')}</td>
+    <td>${yearCcaOld.toLocaleString('en-IN')}</td>
+    <td>${yearTransportOld.toLocaleString('en-IN')}</td>
+    <td>${yearFpaOld.toLocaleString('en-IN')}</td>
+    <td class="pf-nps">${yearPfOld.toLocaleString('en-IN')}</td>
+    <td class="gross">${yearOldGrossTotal.toLocaleString('en-IN')}</td>
+    <td class="net-amount">${yearGrossMinusPfOld.toLocaleString('en-IN')}</td>
+    <td>${yearBasicNew.toLocaleString('en-IN')}</td>
+    <td colspan="2">${yearDaNew.toLocaleString('en-IN')}</td>
+    <td>${yearHraNew.toLocaleString('en-IN')}</td>
+    <td>${yearCcaNew.toLocaleString('en-IN')}</td>
+    <td>${yearTransportNew.toLocaleString('en-IN')}</td>
+    <td>${yearFpaNew.toLocaleString('en-IN')}</td>
+    <td class="pf-nps">${yearPfRevised.toLocaleString('en-IN')}</td>
+    <td class="gross">${yearNewGrossTotal.toLocaleString('en-IN')}</td>
+    <td class="net-amount">${yearGrossMinusPfRevised.toLocaleString('en-IN')}</td>
+    <td class="pf-nps">${(yearPfRevised - yearPfOld).toLocaleString('en-IN')}</td>
+    <td class="gross">${yearDifferenceTotal.toLocaleString('en-IN')}</td>
+    <td class="net-amount">${(yearGrossMinusPfRevised - yearGrossMinusPfOld).toLocaleString('en-IN')}</td>
+`;
+                    
+                    resultsTable.appendChild(subtotalRow);
+                    
+                    // Reset yearly totals and update current year
+                    yearOldGrossTotal = 0;
+                    yearNewGrossTotal = 0;
+                    yearDifferenceTotal = 0;
+                    yearNetDifferenceTotal = 0;
+                    yearBasicOld = 0;
+                    yearBasicNew = 0;
+                    yearDaOld = 0;
+                    yearDaNew = 0;
+                    yearHraOld = 0;
+                    yearHraNew = 0;
+                    yearCcaOld = 0;
+                    yearCcaNew = 0;
+                    yearTransportOld = 0;
+                    yearTransportNew = 0;
+                    yearFpaOld = 0;
+                    yearFpaNew = 0;
+                   // currentYear = (parseInt(year) + 1).toString();
+                }
+            }
+            // MONTH LOOP ENDED
+
+            // Calculate differences for summary
+            summaryData.basic.diff = summaryData.basic.new - summaryData.basic.old;
+            summaryData.da.diff = summaryData.da.new - summaryData.da.old;
+            summaryData.hra.diff = summaryData.hra.new - summaryData.hra.old;
+            summaryData.cca.diff = summaryData.cca.new - summaryData.cca.old;
+            summaryData.transport.diff = summaryData.transport.new - summaryData.transport.old;
+            summaryData.fpa.diff = summaryData.fpa.new - summaryData.fpa.old;
+            summaryData.total.old = summaryData.basic.old + summaryData.da.old + summaryData.hra.old + 
+                                summaryData.cca.old + summaryData.transport.old + summaryData.fpa.old;
+            summaryData.total.new = summaryData.basic.new + summaryData.da.new + summaryData.hra.new + 
+                                summaryData.cca.new + summaryData.transport.new + summaryData.fpa.new;
+            summaryData.total.diff = summaryData.total.new - summaryData.total.old;
+
+            // After the main calculation, calculate the additional components
+            calculateMedicalLumpSum();
+            calculateLeaveEncashment();
+            calculateTransferGrant();
+            calculatePfNps();
+            
+            // Update the summary table
+            updateSummaryTable();
+
+            // Calculate PF for the grand total
+            let grandPfOld = summaryData.pf.old;
+            let grandPfRevised = summaryData.pf.new;
+
+            const grandGrossMinusPfOld = oldGrossTotal - grandPfOld;
+            const grandGrossMinusPfRevised = newGrossTotal - grandPfRevised;
+
+            // Add the grand total row
+            const totalRow = document.createElement('tr');
+            totalRow.className = 'total';
+        totalRow.innerHTML = `
+    <td>Grand Total</td>
+    <td>${summaryData.basic.old.toLocaleString('en-IN')}</td>
+    <td colspan="2">${summaryData.da.old.toLocaleString('en-IN')}</td>
+    <td>${summaryData.hra.old.toLocaleString('en-IN')}</td>
+    <td>${summaryData.cca.old.toLocaleString('en-IN')}</td>
+    <td>${summaryData.transport.old.toLocaleString('en-IN')}</td>
+    <td>${summaryData.fpa.old.toLocaleString('en-IN')}</td>
+    <td class="pf-nps">${grandPfOld.toLocaleString('en-IN')}</td>
+    <td class="gross">${oldGrossTotal.toLocaleString('en-IN')}</td>
+    <td class="net-amount">${grandGrossMinusPfOld.toLocaleString('en-IN')}</td>
+    <td>${summaryData.basic.new.toLocaleString('en-IN')}</td>
+    <td colspan="2">${summaryData.da.new.toLocaleString('en-IN')}</td>
+    <td>${summaryData.hra.new.toLocaleString('en-IN')}</td>
+    <td>${summaryData.cca.new.toLocaleString('en-IN')}</td>
+    <td>${summaryData.transport.new.toLocaleString('en-IN')}</td>
+    <td>${summaryData.fpa.new.toLocaleString('en-IN')}</td>
+    <td class="pf-nps">${grandPfRevised.toLocaleString('en-IN')}</td>
+    <td class="gross">${newGrossTotal.toLocaleString('en-IN')}</td>
+    <td class="net-amount">${grandGrossMinusPfRevised.toLocaleString('en-IN')}</td>
+    <td class="pf-nps">${(grandPfRevised - grandPfOld).toLocaleString('en-IN')}</td>
+    <td class="gross">${differenceTotal.toLocaleString('en-IN')}</td>
+    <td class="net-amount">${(grandGrossMinusPfRevised - grandGrossMinusPfOld).toLocaleString('en-IN')}</td>
+`;
+
+            resultsTable.appendChild(totalRow);
+
+// At the end of the calculateArrears() function, add:
+updateCompanyContributionAndTotalBenefit();
+// After the main calculation, update the comparison table
+syncComparisonInputs();
+updateSalaryComparison();
+setupComparisonEventListeners();
+
+        }
+
+        // Helper function to find basic pay for a specific month and year
+        function findBasicForMonthYear(month, year) {
+            const monthYear = `${month} ${year}`;
+            const data = monthlyData.find(item => item.monthYear === monthYear);
+            
+            if (data) {
+                return {
+                    oldBasic: data.oldBasic,
+                    newBasic: data.newBasic
+                };
+            }
+            
+            // Fallback if not found
+            const startBasic = parseInt(document.getElementById('startBasic').value);
+            return {
+                oldBasic: startBasic,
+                newBasic: getNewBasic(startBasic)
+            };
+        }
+
+        // Helper function to find all salary components for a specific month and year
+        function findSalaryForMonthYear(month, year) {
+            const monthYear = `${month} ${year}`;
+            const data = monthlyData.find(item => item.monthYear === monthYear);
+            
+            if (data) {
+                return data;
+            }
+            
+            // Fallback if not found
+            const basicData = findBasicForMonthYear(month, year);
+            const daRateOld = getDaRateOld(month, year);
+            const daRateRevised = getDaRateRevised(month, year);
+            
+            return {
+                monthYear,
+                oldBasic: basicData.oldBasic,
+                newBasic: basicData.newBasic,
+                oldDa: Math.round(basicData.oldBasic * daRateOld / 100),
+                newDa: Math.round(basicData.newBasic * daRateRevised / 100),
+                oldHra: 0,
+                newHra: 0,
+                oldCca: 0,
+                newCca: 0,
+                oldFpa: 0,
+                newFpa: 0
+            };
+        }
+
+        // Enhanced PDF printing functions
+// Enhanced PDF printing functions
+// Enhanced PDF printing functions
+function printSummary() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p', 'mm', 'a4');
+    const employeeName = document.getElementById('employeeName').value || 'Employee';
+    
+    // Helper function for robust number formatting in PDF
+    function formatNumberForPDF(num) {
+        const numStr = Math.round(num).toString();
+        if (numStr.length <= 3) return numStr;
+        
+        let lastThree = numStr.substring(numStr.length - 3);
+        let otherNumbers = numStr.substring(0, numStr.length - 3);
+        
+        if (otherNumbers !== '') {
+            lastThree = ',' + lastThree;
+        }
+        
+        return otherNumbers.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + lastThree;
+    }
+    
+    // Set document properties
+    doc.setProperties({
+        title: `Arrear Summary - ${employeeName}`,
+        subject: 'Salary Arrears Calculation',
+        author: 'NeerWageCalc',
+        creator: 'NeerWageCalc'
+    });
+    
+    // Add header
+    doc.setFontSize(16);
+    doc.setTextColor(11, 61, 145);
+    doc.setFont('helvetica', 'bold');
+    doc.text('NeerWageCalc', 105, 15, { align: 'center' });
+    
+    doc.setFontSize(12);
+    doc.setTextColor(68, 68, 68);
+    doc.setFont('helvetica', 'normal');
+    doc.text('GIPSA Wage Revision 2022 - Arrears Calculation', 105, 21, { align: 'center' });
+    
+    // Add title
+    doc.setFontSize(14);
+    doc.setTextColor(0, 0, 0);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`Arrears Summary - ${employeeName}`, 105, 30, { align: 'center' });
+    
+    // Get the summary table
+    const summaryTable = document.getElementById('summaryTable');
+    
+    // Extract table data
+    const tableData = [];
+    const headers = [];
+    
+    // Get headers
+    const headerRow = summaryTable.rows[0];
+    for (let i = 0; i < headerRow.cells.length; i++) {
+        headers.push(headerRow.cells[i].innerText.trim());
+    }
+    
+    // Get data rows and identify row types
+for (let i = 1; i < summaryTable.rows.length; i++) {
+    const row = summaryTable.rows[i];
+    const rowData = [];
+    const rowClass = row.className || '';
+    
+    for (let j = 0; j < row.cells.length; j++) {
+        let cellText = row.cells[j].innerText.trim();
+        // For numerical columns (columns 1,2,3), extract only numbers
+        if (j >= 1 && j <= 3) {
+            cellText = cellText.replace(/[^\d,]/g, '');
+        }
+        rowData.push(cellText);
+    }
+    
+    // Store row type information
+    rowData._rowType = rowClass;
+    rowData._isTotal = rowClass.includes('total');
+    rowData._isSubtotal = rowClass.includes('subtotal');
+    tableData.push(rowData);
+}
+    
+    // Create the table in PDF with simplified formatting
+    doc.autoTable({
+        head: [headers],
+        body: tableData,
+        startY: 35,
+        theme: 'grid',
+        styles: {
+            fontSize: 9,
+            cellPadding: 3,
+            overflow: 'linebreak',
+            halign: 'center',
+            cellWidth: 'wrap'
+        },
+        headStyles: {
+            fillColor: [66, 153, 225], // Blue background
+            textColor: 255, // White text
+            fontStyle: 'bold',
+            halign: 'center'
+        },
+        bodyStyles: {
+            textColor: 0 // Black text
+        },
+
+        didParseCell: function(data) {
+            // Apply formatting based on stored row type
+            if (data.row.raw && data.row.raw._isTotal) {
+                data.cell.styles.fillColor = [225, 245, 254]; // Light blue for totals
+                data.cell.styles.textColor = [1, 87, 155]; // Dark blue text
+                data.cell.styles.fontStyle = 'bold';
+            }
+            
+            if (data.row.raw && data.row.raw._isSubtotal) {
+                data.cell.styles.fillColor = [241, 248, 233]; // Light green for subtotals
+                data.cell.styles.textColor = [46, 125, 50]; // Dark green text
+                data.cell.styles.fontStyle = 'bold';
+            }
+            
+            // Style specific text content (like deductions)
+            const cellText = data.cell.text[0] || '';
+            if (cellText.includes('₹-') || cellText.startsWith('-')) {
+                data.cell.styles.textColor = [198, 40, 40]; // Red for negative amounts
+            }
+            
+            // Style "NET PAYABLE ARREARS" row specifically
+            if (data.row.index > 0 && tableData[data.row.index - 1] && 
+                tableData[data.row.index - 1][0] === 'NET PAYABLE ARREARS') {
+                data.cell.styles.fillColor = [225, 245, 254]; // Light blue
+                data.cell.styles.textColor = [1, 87, 155]; // Dark blue
+                data.cell.styles.fontStyle = 'bold';
+            }
+        }
+    });
+    
+// GET CALCULATED VALUES DIRECTLY FROM VARIABLES - NO DOM READING
+// Calculate net payable directly from the summary data
+const incomeTaxSlab = parseInt(document.getElementById('incomeTaxSlab').value);
+const grandTotalOld = summaryData.total.old + summaryData.medical.old + summaryData.leave.old + summaryData.transfer.old - summaryData.pf.old;
+const grandTotalNew = summaryData.total.new + summaryData.medical.new + summaryData.leave.new + summaryData.transfer.new - summaryData.pf.new;
+const grandTotalDiff = grandTotalNew - grandTotalOld;
+
+// CORRECTED INCOME TAX CALCULATION WITH 4% CESS
+const taxBase = summaryData.total.diff;
+const baseTax = Math.round(taxBase * incomeTaxSlab / 100);
+const cess = Math.round(baseTax * 4 / 100); // ADD 4% CESS
+const incomeTax = baseTax + cess; // TOTAL TAX INCLUDING CESS
+const netPayable = grandTotalDiff - incomeTax;
+
+    
+    // Calculate company contribution and total benefit directly
+    const subscriptionType = document.getElementById('subscriptionType').value;
+    let totalContribution = 0;
+    
+    if (subscriptionType === 'nps') {
+        // NPS: Employee 10% + Company 14% of (Basic + DA)
+        const employeeContribution = Math.round((summaryData.basic.new + summaryData.da.new) * 0.10 - (summaryData.basic.old + summaryData.da.old) * 0.10);
+        const companyContribution = Math.round((summaryData.basic.new + summaryData.da.new) * 0.14 - (summaryData.basic.old + summaryData.da.old) * 0.10);
+        totalContribution = employeeContribution + companyContribution;
+    } else if (subscriptionType === 'pf') {
+        // PF: Employee 10% + Company 10% of Basic
+        const employeeContribution = Math.round(summaryData.basic.new * 0.10 - summaryData.basic.old * 0.10);
+        const companyContribution = employeeContribution;
+        totalContribution = employeeContribution + companyContribution;
+    }
+    
+    const totalBenefit = netPayable + totalContribution;
+    
+    // Get the final Y position after the table
+    const finalY = doc.lastAutoTable.finalY + 15;
+    
+    // DISPLAY THREE VALUES IN SINGLE ROW - NO CARDS, JUST TEXT
+    const centerX = 105;
+    const labelY = finalY + 4;
+    const valueY = finalY + 16;
+    
+    // Value 1: Net Payable (Cash In Hand)
+    doc.setFontSize(10);
+    doc.setTextColor(0, 100, 0);
+    doc.setFont('helvetica', 'bold');
+    doc.text('CASH IN HAND', centerX - 50, labelY, { align: 'center' });
+    
+    doc.setFontSize(32);
+    doc.setTextColor(0, 100, 0);
+    doc.setFont('helvetica', 'bold');
+    doc.text(formatNumberForPDF(netPayable), centerX - 50, valueY, { align: 'center' });
+    
+    // Value 2: Company Contribution
+    doc.setFontSize(10);
+doc.setTextColor(255, 140, 0);
+    doc.setFont('helvetica', 'bold');
+    const contributionLabel = subscriptionType === 'nps' ? 'AMOUNT TO NPS' : 'AMOUNT TO PF';
+    doc.text(contributionLabel, centerX, labelY, { align: 'center' });
+    
+    doc.setFontSize(32);
+doc.setTextColor(255, 140, 0);
+    doc.setFont('helvetica', 'bold');
+    doc.text(formatNumberForPDF(totalContribution), centerX, valueY, { align: 'center' });
+    
+    // Value 3: Total Benefit
+    doc.setFontSize(10);
+    doc.setTextColor(0, 0, 139);
+    doc.setFont('helvetica', 'bold');
+    doc.text('TOTAL BENEFIT AMOUNT', centerX + 50, labelY, { align: 'center' });
+    
+    doc.setFontSize(32);
+    doc.setTextColor(0, 0, 139);
+    doc.setFont('helvetica', 'bold');
+    doc.text(formatNumberForPDF(totalBenefit), centerX + 50, valueY, { align: 'center' });
+    
+    // Add footer
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(8);
+        doc.setTextColor(100);
+        doc.text(
+            `Page ${i} of ${pageCount}`,
+            doc.internal.pageSize.width / 2,
+            doc.internal.pageSize.height - 10,
+            { align: 'center' }
+        );
+    }
+    
+    // Save the PDF
+    doc.save(`Arrear_Summary_${employeeName.replace(/\s+/g, '_')}.pdf`);
+}
+
+
+
+function printArrearSheet() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('l', 'mm', 'a4');
+    const employeeName = document.getElementById('employeeName').value || 'Employee';
+    
+    // Set document properties
+    doc.setProperties({
+        title: `Detailed Arrear Sheet - ${employeeName}`,
+        subject: 'Salary Arrears Calculation',
+        author: 'NeerWageCalc',
+        creator: 'NeerWageCalc'
+    });
+    
+    // Add header
+    doc.setFontSize(10);
+    doc.setTextColor(11, 61, 145);
+    doc.setFont('helvetica', 'bold');
+    doc.text('NeerWageCalc', 148, 8, { align: 'center' });
+    
+    doc.setFontSize(8);
+    doc.setTextColor(68, 68, 68);
+    doc.setFont('helvetica', 'normal');
+    doc.text('GIPSA Wage Revision 2022 - Arrears Calculation', 148, 12, { align: 'center' });
+    
+    // Add title
+    doc.setFontSize(9);
+    doc.setTextColor(0, 0, 0);
+    doc.setFont('helvetica', 'bold');
+    doc.text(`Detailed Arrear Sheet - ${employeeName}`, 148, 17, { align: 'center' });
+    
+    // Get the results table
+    const resultsTable = document.getElementById('resultsTable');
+    
+    // MANUALLY CREATE TABLE DATA WITH PROPER MAPPING
+    const headers = [
+        'Month & Year',
+        // Existing System
+        'Basic', 'DA%', 'DA Amt', 'HRA', 'CCA', 'Trans All', 'FPA', 'PF/NPS', 'Gross', 'Net Amount',
+        // Revised System  
+        'Basic', 'DA%', 'DA Amt', 'HRA', 'CCA', 'Trans All', 'FPA', 'PF/NPS', 'Gross', 'Net Amount',
+        // Difference
+        'PF/NPS', 'Gross', 'Net Amount'
+    ];
+    
+    const tableData = [];
+    
+    // Get data rows (skip header rows 0 and 1)
+    for (let i = 2; i < resultsTable.rows.length; i++) {
+        const row = resultsTable.rows[i];
+        const rowData = [];
+        const isSubtotal = row.classList.contains('subtotal');
+        const isTotal = row.classList.contains('total');
+        
+        let colIndex = 0;
+        
+        // Process each cell, handling colspan correctly
+        for (let j = 0; j < row.cells.length; j++) {
+            const cell = row.cells[j];
+            const cellData = cell.innerText.trim();
+            const colspan = cell.colSpan || 1;
+            
+            if (isSubtotal || isTotal) {
+                // Handle subtotal/total rows with colspan
+                if (colspan > 1) {
+                    // This cell spans multiple columns
+                    if (colIndex === 2) { // DA% column in Existing System
+                        rowData.push(''); // DA% column - leave blank
+                        rowData.push(cellData); // DA Amt column - put the value here
+                        colIndex += 2;
+                    } else if (colIndex === 12) { // DA% column in Revised System
+                        rowData.push(''); // DA% column - leave blank
+                        rowData.push(cellData); // DA Amt column - put the value here
+                        colIndex += 2;
+                    } else if (colIndex === 1 || colIndex === 11) {
+                        // Basic columns - handle normally
+                        rowData.push(cellData);
+                        colIndex += 1;
+                    } else {
+                        // Other columns with colspan
+                        for (let k = 0; k < colspan; k++) {
+                            rowData.push(cellData);
+                        }
+                        colIndex += colspan;
+                    }
+                } else {
+                    // Single column cells
+                    if (colIndex === 2 || colIndex === 12) {
+                        // DA% columns - leave blank for subtotal/total
+                        rowData.push('');
+                    } else {
+                        rowData.push(cellData);
+                    }
+                    colIndex += 1;
+                }
+            } else {
+                // Normal rows - handle normally
+                if (colIndex === 0) {
+                    // Month & Year column
+                    rowData.push(cellData);
+                } else if (colIndex === 2 || colIndex === 12) {
+                    // DA% columns - ensure percentage format
+                    rowData.push(cellData.includes('%') ? cellData : cellData + '%');
+                } else {
+                    // All other columns
+                    rowData.push(cellData);
+                }
+                colIndex += 1;
+            }
+        }
+        
+        // Store row type information for styling
+        const rowType = isSubtotal ? 'subtotal' : isTotal ? 'total' : 'normal';
+        rowData._rowType = rowType;
+        rowData._rowElement = row;
+        
+        tableData.push(rowData);
+    }
+    
+    // CORRECTED column widths and indices
+    const columnStyles = {
+        0: { cellWidth: 16 }, // Month & Year
+        
+        // Existing System (columns 1-10)
+        1: { cellWidth: 12 }, // Basic
+        2: { cellWidth: 8 },  // DA%
+        3: { cellWidth: 10 }, // DA Amt
+        4: { cellWidth: 9 },  // HRA
+        5: { cellWidth: 9 },  // CCA
+        6: { cellWidth: 11 }, // Trans All
+        7: { cellWidth: 9 },  // FPA
+        8: { cellWidth: 11 }, // PF/NPS
+        9: { cellWidth: 12 }, // Gross
+        10: { cellWidth: 12 }, // Net Amount
+        
+        // Revised System (columns 11-20)
+        11: { cellWidth: 12 }, // Basic
+        12: { cellWidth: 8 },  // DA%
+        13: { cellWidth: 10 }, // DA Amt
+        14: { cellWidth: 9 },  // HRA
+        15: { cellWidth: 9 },  // CCA
+        16: { cellWidth: 11 }, // Trans All
+        17: { cellWidth: 9 },  // FPA
+        18: { cellWidth: 11 }, // PF/NPS
+        19: { cellWidth: 12 }, // Gross
+        20: { cellWidth: 12 }, // Net Amount
+        
+        // Difference (columns 21-23)
+        21: { cellWidth: 11 }, // PF/NPS Diff
+        22: { cellWidth: 12 }, // Gross Diff
+        23: { cellWidth: 12 }  // Net Amount Diff
+    };
+    
+    // Create the table in PDF with ULTRA-COMPACT settings and PROPER CENTERING
+    doc.autoTable({
+        head: [headers],
+        body: tableData,
+        startY: 18,
+        margin: { top: 3, left: 10, right: 10, bottom: 3 }, // FIXED: Use numeric margins instead of 'auto'
+        tableWidth: 'auto',
+        theme: 'grid',
+        styles: {
+            fontSize: 5,
+            cellPadding: 0.5,
+            overflow: 'visible',
+            halign: 'center',
+            valign: 'middle',
+            lineWidth: 0.05,
+            lineColor: [100, 100, 100],
+            font: 'helvetica',
+            minCellHeight: 3.5
+        },
+        headStyles: {
+            fillColor: [66, 153, 225],
+            textColor: 255,
+            fontStyle: 'bold',
+            halign: 'center',
+            fontSize: 5,
+            cellPadding: 1,
+            lineWidth: 0.05,
+            textWrap: true
+        },
+        bodyStyles: {
+            textColor: 0,
+            cellPadding: 0.5,
+            lineWidth: 0.05
+        },
+        columnStyles: columnStyles,
+        tableLineWidth: 0.05,
+        tableLineColor: [100, 100, 100],
+        didParseCell: function(data) {
+            data.cell.styles.overflow = 'visible';
+            data.cell.styles.lineWidth = 0.05;
+            
+            const rowType = data.row.raw && data.row.raw._rowType;
+            
+            // Apply styling based on column type
+            if (data.column.index === 8 || data.column.index === 18 || data.column.index === 21) {
+                data.cell.styles.textColor = [139, 0, 0];
+                data.cell.styles.fontStyle = 'normal';
+            }
+            
+            if (data.column.index === 9 || data.column.index === 19 || data.column.index === 22) {
+                data.cell.styles.fontStyle = 'bold';
+                data.cell.styles.textColor = [0, 0, 0];
+            }
+            
+            if (data.column.index === 10 || data.column.index === 20 || data.column.index === 23) {
+                data.cell.styles.fillColor = [240, 248, 255];
+                data.cell.styles.fontStyle = 'bold';
+                data.cell.styles.textColor = [0, 0, 139];
+            }
+            
+            // Apply subtotal/total styling
+            if (rowType === 'subtotal') {
+                data.cell.styles.fillColor = [240, 240, 240];
+                data.cell.styles.fontStyle = 'bold';
+                data.cell.styles.textColor = [0, 0, 0];
+                
+                if (data.column.index === 10 || data.column.index === 20 || data.column.index === 23) {
+                    data.cell.styles.fillColor = [220, 230, 255];
+                    data.cell.styles.textColor = [0, 0, 139];
+                }
+                
+                if (data.column.index === 8 || data.column.index === 18 || data.column.index === 21) {
+                    data.cell.styles.textColor = [139, 0, 0];
+                }
+            }
+            
+            if (rowType === 'total') {
+                data.cell.styles.fillColor = [200, 230, 255];
+                data.cell.styles.fontStyle = 'bold';
+                data.cell.styles.textColor = [0, 0, 0];
+                
+                if (data.column.index === 10 || data.column.index === 20 || data.column.index === 23) {
+                    data.cell.styles.fillColor = [180, 210, 255];
+                    data.cell.styles.textColor = [0, 0, 139];
+                }
+                
+                if (data.column.index === 8 || data.column.index === 18 || data.column.index === 21) {
+                    data.cell.styles.textColor = [139, 0, 0];
+                }
+            }
+            
+            if (data.row.index === 0) {
+                data.cell.styles.fontSize = 4.5;
+            }
+        },
+        willDrawCell: function(data) {
+            data.cell.height = Math.max(data.cell.height, 3.5);
+        }
+    });
+
+    // Add footer with page numbers (REMOVED THE SUMMARY TABLE SECTION)
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+        doc.setPage(i);
+        doc.setFontSize(6);
+        doc.setTextColor(100);
+        doc.text(
+            `Page ${i} of ${pageCount}`,
+            doc.internal.pageSize.width / 2,
+            doc.internal.pageSize.height - 5,
+            { align: 'center' }
+        );
+    }
+    
+    // Save the PDF
+    try {
+        doc.save(`Detailed_Arrears_${employeeName.replace(/\s+/g, '_')}.pdf`);
+        console.log('PDF download initiated successfully');
+    } catch (error) {
+        console.error('Error downloading PDF:', error);
+        // Fallback: Open in new window
+        window.open(doc.output('bloburl'), '_blank');
+    }
+}
+
+
+     // Initialize the form when the page loads
+// Initialize the form when the page loads
+function initializeForm() {
+    // Initialize arrears upto dropdowns
+    populateArrearsUptoMonths();
+    setupArrearsUptoListeners();
+    
+    // Generate month options starting from Aug 2022 using current arrearsUpto
+    const initialMonthOptions = generateMonthOptions("Aug 2022");
+    
+    // Set month options for starting month (starting from Aug 2022)
+    document.getElementById('startMonth').innerHTML = '<option value="">Select Month</option>' + initialMonthOptions;
+    document.getElementById('startMonth').value = "Aug 2022";
+    
+    // Add event listener to start month dropdown
+    document.getElementById('startMonth').addEventListener('change', synchronizeMonthDropdowns);
+    
+    // Initial synchronization (but don't reset additional rows)
+    const monthOptions = generateMonthOptions();    
+    // Update HRA/CCA default row
+    const defaultHraMonth = document.querySelector('#defaultHraCcaRow .allowance-month');
+    defaultHraMonth.innerHTML = '<option value="">Select Month</option>' + monthOptions;
+    defaultHraMonth.value = "Aug 2022";
+    
+    // Update Transport Allowance default row
+    const defaultTransportMonth = document.querySelector('#defaultTransportRow .transport-month');
+    defaultTransportMonth.innerHTML = '<option value="">Select Month</option>' + monthOptions;
+    defaultTransportMonth.value = "Aug 2022";
+    
+    // Update FPA month
+    const fpaMonth = document.getElementById('fpaMonth');
+    fpaMonth.innerHTML = '<option value="">Select Month</option>' + monthOptions;
+    fpaMonth.value = "Aug 2022";
+    
+    // Update Transfer Grant default row
+    const defaultTransferMonth = document.querySelector('#defaultTransferGrantRow .transfer-grant-month');
+    defaultTransferMonth.innerHTML = '<option value="">Select Month</option>' + monthOptions;
+
+    
+    // Populate basic pay dropdowns
+    populateBasicPayDropdowns();
+    
+    // Populate FPA dropdowns
+    populateFpaDropdowns();
+    
+    // Set default FPA slab
+    document.getElementById('fpaSlab').value = "0";
+    
+    // Set PF as default subscription type
+    document.getElementById('pfBtn').classList.add('active');
+    document.getElementById('subscriptionType').value = 'pf';
+
+    // Populate Leave Encashment dropdowns (they should still cover full range)
+    const leave2022Options = generateMonthOptions("Aug 2022", "Dec 2023");
+    document.getElementById('leave2022').innerHTML = '<option value="Not Availed">2022-23 (Choose Month)</option>' + leave2022Options;
+
+    const leave2024Options = generateMonthOptions("Jan 2024", "Dec 2025");
+    document.getElementById('leave2024').innerHTML = '<option value="Not Availed">2024-25 (Choose Month)</option>' + leave2024Options;
+
+const leave2026Options = generateMonthOptions("Jan 2026", "Jan 2026");
+document.getElementById('leave2026').innerHTML = '<option value="Not Availed">2026-27 (Choose Month)</option>' + leave2026Options;
+
+// Initialize comparison table event listeners
+setupComparisonEventListeners();
+
+}
+
+// Function to update salary comparison table
+function updateSalaryComparison() {
+    // Get JAN 2026 data
+    const jan2026Data = monthlyData.find(item => item.monthYear === "Jan 2026");
+    
+    if (!jan2026Data) {
+        console.warn("Jan 2026 data not found, using last available month");
+        // If Jan 2026 not found, use the last available month
+        const lastMonthData = monthlyData[monthlyData.length - 1];
+        if (!lastMonthData) return;
+        
+        // Use last month data but override DA with hardcoded Jan 2026 rates
+        updateSalaryComparisonWithData(lastMonthData, true);
+        return;
+    }
+    
+    // Use Jan 2026 data with overridden DA rates
+    updateSalaryComparisonWithData(jan2026Data, true);
+}
+
+// Updated function to handle DA rate override
+function updateSalaryComparisonWithData(monthData, overrideDA = false) {
+    // Get current values from dropdowns and checkboxes
+    const hraPercent = parseFloat(document.querySelector('.comp-hra-percent')?.value || 10);
+    const ccaPercent = parseFloat(document.querySelector('.comp-cca-percent')?.value || 3.0);
+    const transportOpted = document.querySelector('.comp-transport-opt')?.checked || false;
+    const fpaSlab = parseFloat(document.querySelector('.comp-fpa-slab')?.value || 0);
+    const entertainment = parseFloat(document.querySelector('.comp-entertainment')?.value || 0);
+    const technical = parseFloat(document.querySelector('.comp-technical')?.value || 0);
+    const kitAllowance = document.querySelector('.comp-kit-allowance')?.checked || false;
+    const midyearAllowance = document.querySelector('.comp-midyear-allowance')?.checked || false;
+    const auditAllowance = document.querySelector('.comp-audit-allowance')?.checked || false;
+    const hillStation = parseFloat(document.querySelector('.comp-hill-station')?.value || 0);
+    const paradeep = parseFloat(document.querySelector('.comp-paradeep')?.value || 0);
+    
+    // Basic calculations
+    const basicOld = monthData.oldBasic;
+    const basicNew = monthData.newBasic;
+    const basicDiff = basicNew - basicOld;
+    const basicPct = basicOld > 0 ? ((basicDiff / basicOld) * 100).toFixed(2) : '0.00';
+    
+    // DA calculations - USE HARDCODED RATES FOR JAN 2026 IF OVERRIDE IS TRUE
+    let daOld, daNew;
+    if (overrideDA) {
+        // Hardcoded Jan 2026 DA rates
+        daOld = Math.round(basicOld * 67.52 / 100);  // Old rate: 67.52%
+        daNew = Math.round(basicNew * 19.08 / 100);  // New rate: 19.08%
+    } else {
+        // Use calculated rates from monthData
+        daOld = monthData.oldDa;
+        daNew = monthData.newDa;
+    }
+    const daDiff = daNew - daOld;
+    const daPct = daOld > 0 ? ((daDiff / daOld) * 100).toFixed(2) : '0.00';
+    
+    // HRA calculations with capping
+    const hraCalculatedOld = Math.round(basicOld * hraPercent / 100);
+    const hraCalculatedNew = Math.round(basicNew * hraPercent / 100);
+    const hraOld = Math.min(hraCalculatedOld, salaryConfig.hraCapsOld[hraPercent] || 0);
+    const hraNew = Math.min(hraCalculatedNew, salaryConfig.hraCapsRevised[hraPercent] || 0);
+    const hraDiff = hraNew - hraOld;
+    const hraPct = hraOld > 0 ? ((hraDiff / hraOld) * 100).toFixed(2) : '0.00';
+    
+    // CCA calculations with capping
+    const ccaCalculatedOld = Math.round(basicOld * ccaPercent / 100);
+    const ccaCalculatedNew = Math.round(basicNew * ccaPercent / 100);
+    const ccaOld = Math.min(ccaCalculatedOld, salaryConfig.ccaCapsOld[ccaPercent] || 0);
+    const ccaNew = Math.min(ccaCalculatedNew, salaryConfig.ccaCapsRevised[ccaPercent] || 0);
+    const ccaDiff = ccaNew - ccaOld;
+    const ccaPct = ccaOld > 0 ? ((ccaDiff / ccaOld) * 100).toFixed(2) : '0.00';
+    
+    // Transport
+    const transportOld = transportOpted ? 1960 : 0;
+    const transportNew = transportOpted ? 3300 : 0;
+    const transportDiff = transportNew - transportOld;
+    const transportPct = transportOld > 0 ? ((transportDiff / transportOld) * 100).toFixed(2) : '0.00';
+    
+    // FPA
+    const fpaOld = fpaSlab;
+    const fpaNew = getNewFpa(fpaSlab);
+    const fpaDiff = fpaNew - fpaOld;
+    const fpaPct = fpaOld > 0 ? ((fpaDiff / fpaOld) * 100).toFixed(2) : '0.00';
+    
+    // Entertainment
+    const entertainmentOld = entertainment;
+    const entertainmentNew = entertainment === 1770 ? 2920 : entertainment === 2120 ? 3450 : 0;
+    const entertainmentDiff = entertainmentNew - entertainmentOld;
+    const entertainmentPct = entertainmentOld > 0 ? ((entertainmentDiff / entertainmentOld) * 100).toFixed(2) : '0.00';
+
+    // TECHNICAL ALLOWANCE
+    const technicalOld = 0; // Always 0 in existing system
+    const technicalNew = technical; // Same amount in revised system
+    const technicalDiff = technicalNew - technicalOld;
+    const technicalPct = technicalOld > 0 ? ((technicalDiff / technicalOld) * 100).toFixed(2) : '0.00';
+    
+    // Other allowances
+    const kitOld = kitAllowance ? 9000 : 0;
+    const kitNew = kitAllowance ? 14800 : 0;
+    const kitDiff = kitNew - kitOld;
+    const kitPct = kitOld > 0 ? ((kitDiff / kitOld) * 100).toFixed(2) : '0.00';
+    
+    const midyearOld = midyearAllowance ? 1625 : 0;
+    const midyearNew = midyearAllowance ? 2715 : 0;
+    const midyearDiff = midyearNew - midyearOld;
+    const midyearPct = midyearOld > 0 ? ((midyearDiff / midyearOld) * 100).toFixed(2) : '0.00';
+    
+    const auditOld = auditAllowance ? 1625 : 0;
+    const auditNew = auditAllowance ? 3300 : 0;
+    const auditDiff = auditNew - auditOld;
+    const auditPct = auditOld > 0 ? ((auditDiff / auditOld) * 100).toFixed(2) : '0.00';
+    
+    const hillOld = hillStation;
+    const hillNew = hillStation; // Same as old (no new rates)
+    const hillDiff = hillNew - hillOld;
+    const hillPct = hillOld > 0 ? ((hillDiff / hillOld) * 100).toFixed(2) : '0.00';
+    
+    const paradeepOld = paradeep;
+    const paradeepNew = paradeep; // Same as old (no new rates)
+    const paradeepDiff = paradeepNew - paradeepOld;
+    const paradeepPct = paradeepOld > 0 ? ((paradeepDiff / paradeepOld) * 100).toFixed(2) : '0.00';
+    
+    // Gross Salary
+    const grossOld = basicOld + daOld + hraOld + ccaOld + transportOld + fpaOld + entertainmentOld + 
+                    kitOld + midyearOld + auditOld + hillOld + paradeepOld;
+    const grossNew = basicNew + daNew + hraNew + ccaNew + transportNew + fpaNew + entertainmentNew + 
+                    technicalNew + kitNew + midyearNew + auditNew + hillNew + paradeepNew;
+    const grossDiff = grossNew - grossOld;
+    const grossPct = grossOld > 0 ? ((grossDiff / grossOld) * 100).toFixed(2) : '0.00';
+    
+    // PF/NPS
+    const subscriptionType = document.getElementById('subscriptionType').value;
+    const pfOld = subscriptionType === 'nps' ? Math.round((basicOld + daOld) * 0.1) : Math.round(basicOld * 0.1);
+    const pfNew = subscriptionType === 'nps' ? Math.round((basicNew + daNew) * 0.1) : Math.round(basicNew * 0.1);
+    const pfDiff = pfNew - pfOld;
+    const pfPct = pfOld > 0 ? ((pfDiff / pfOld) * 100).toFixed(2) : '0.00';
+    
+    // Net Salary
+    const netOld = grossOld - pfOld;
+    const netNew = grossNew - pfNew;
+    const netDiff = netNew - netOld;
+    const netPct = netOld > 0 ? ((netDiff / netOld) * 100).toFixed(2) : '0.00';
+    
+    // Update table cells
+    updateCell('comp-basic-old', basicOld);
+    updateCell('comp-basic-new', basicNew);
+    updateCell('comp-basic-diff', basicDiff);
+    updateCellPct('comp-basic-pct', basicPct);
+    
+    updateCell('comp-da-old', daOld);
+    updateCell('comp-da-new', daNew);
+    updateCell('comp-da-diff', daDiff);
+    updateCellPct('comp-da-pct', daPct);
+    
+    updateCell('comp-hra-old', hraOld);
+    updateCell('comp-hra-new', hraNew);
+    updateCell('comp-hra-diff', hraDiff);
+    updateCellPct('comp-hra-pct', hraPct);
+    
+    updateCell('comp-cca-old', ccaOld);
+    updateCell('comp-cca-new', ccaNew);
+    updateCell('comp-cca-diff', ccaDiff);
+    updateCellPct('comp-cca-pct', ccaPct);
+    
+    updateCell('comp-transport-old', transportOld);
+    updateCell('comp-transport-new', transportNew);
+    updateCell('comp-transport-diff', transportDiff);
+    updateCellPct('comp-transport-pct', transportPct);
+    
+    updateCell('comp-fpa-old', fpaOld);
+    updateCell('comp-fpa-new', fpaNew);
+    updateCell('comp-fpa-diff', fpaDiff);
+    updateCellPct('comp-fpa-pct', fpaPct);
+    
+    updateCell('comp-entertainment-old', entertainmentOld);
+    updateCell('comp-entertainment-new', entertainmentNew);
+    updateCell('comp-entertainment-diff', entertainmentDiff);
+    updateCellPct('comp-entertainment-pct', entertainmentPct);
+
+    updateCell('comp-technical-old', technicalOld);
+    updateCell('comp-technical-new', technicalNew);
+    updateCell('comp-technical-diff', technicalDiff);
+    updateCellPct('comp-technical-pct', technicalPct);
+    
+    updateCell('comp-kit-old', kitOld);
+    updateCell('comp-kit-new', kitNew);
+    updateCell('comp-kit-diff', kitDiff);
+    updateCellPct('comp-kit-pct', kitPct);
+    
+    updateCell('comp-midyear-old', midyearOld);
+    updateCell('comp-midyear-new', midyearNew);
+    updateCell('comp-midyear-diff', midyearDiff);
+    updateCellPct('comp-midyear-pct', midyearPct);
+    
+    updateCell('comp-audit-old', auditOld);
+    updateCell('comp-audit-new', auditNew);
+    updateCell('comp-audit-diff', auditDiff);
+    updateCellPct('comp-audit-pct', auditPct);
+    
+    updateCell('comp-hill-old', hillOld);
+    updateCell('comp-hill-new', hillNew);
+    updateCell('comp-hill-diff', hillDiff);
+    updateCellPct('comp-hill-pct', hillPct);
+    
+    updateCell('comp-paradeep-old', paradeepOld);
+    updateCell('comp-paradeep-new', paradeepNew);
+    updateCell('comp-paradeep-diff', paradeepDiff);
+    updateCellPct('comp-paradeep-pct', paradeepPct);
+    
+    updateCell('comp-gross-old', grossOld);
+    updateCell('comp-gross-new', grossNew);
+    updateCell('comp-gross-diff', grossDiff);
+    updateCellPct('comp-gross-pct', grossPct);
+    
+    updateCell('comp-pf-old', pfOld);
+    updateCell('comp-pf-new', pfNew);
+    updateCell('comp-pf-diff', pfDiff);
+    updateCellPct('comp-pf-pct', pfPct);
+    
+    updateCell('comp-net-old', netOld);
+    updateCell('comp-net-new', netNew);
+    updateCell('comp-net-diff', netDiff);
+    updateCellPct('comp-net-pct', netPct);
+}
+// Helper functions for updating cells
+function updateCell(id, value) {
+    const element = document.getElementById(id);
+    if (element) {
+        element.textContent = Math.round(value).toLocaleString('en-IN');
+    }
+}
+
+function updateCellPct(id, value) {
+    const element = document.getElementById(id);
+    if (element) {
+        element.textContent = value + '%';
+        // Color code percentage
+        const numValue = parseFloat(value);
+        if (numValue > 0) {
+            element.style.color = 'green';
+            element.style.fontWeight = 'bold';
+        } else if (numValue < 0) {
+            element.style.color = 'red';
+            element.style.fontWeight = 'bold';
+        } else {
+            element.style.color = '';
+            element.style.fontWeight = '';
+        }
+    }
+}
+
+// Function to sync comparison table inputs with main form
+function syncComparisonInputs() {
+    // Sync HRA from last HRA row
+    const hraRows = document.querySelectorAll('.hra-select');
+    if (hraRows.length > 0) {
+        const lastHra = hraRows[hraRows.length - 1].value;
+        const compHra = document.querySelector('.comp-hra-percent');
+        if (compHra) compHra.value = lastHra;
+    }
+    
+    // Sync CCA from last CCA row
+    const ccaRows = document.querySelectorAll('.cca-select');
+    if (ccaRows.length > 0) {
+        const lastCca = ccaRows[ccaRows.length - 1].value;
+        const compCca = document.querySelector('.comp-cca-percent');
+        if (compCca) compCca.value = lastCca;
+    }
+    
+    // Sync Transport from last transport row
+    const transportRows = document.querySelectorAll('.transport-amount');
+    if (transportRows.length > 0) {
+        const lastTransport = transportRows[transportRows.length - 1].value;
+        const compTransport = document.querySelector('.comp-transport-opt');
+        if (compTransport) compTransport.checked = (lastTransport === "1960");
+    }
+    
+    // Sync FPA from main form
+    const mainFpa = document.getElementById('fpaSlab').value;
+    const compFpa = document.querySelector('.comp-fpa-slab');
+    if (compFpa) compFpa.value = mainFpa;
+}
+
+
+
+// Function to setup comparison table event listeners
+function setupComparisonEventListeners() {
+    // Add change listeners to all comparison inputs
+    const comparisonInputs = document.querySelectorAll(`
+        .comp-hra-percent, 
+        .comp-cca-percent, 
+        .comp-transport-opt, 
+        .comp-fpa-slab, 
+        .comp-entertainment,
+        .comp-technical,
+        .comp-kit-allowance,
+        .comp-midyear-allowance,
+        .comp-audit-allowance,
+        .comp-hill-station,
+        .comp-paradeep
+    `);
+    
+    comparisonInputs.forEach(input => {
+        input.addEventListener('change', updateSalaryComparison);
+    });
+    
+    // Also update when subscription type changes
+    document.getElementById('subscriptionType').addEventListener('change', updateSalaryComparison);
+
+    const compTechnical = document.querySelector('.comp-technical');
+    if (compTechnical) compTechnical.value = "0";
+}
+
+// Initialize comparison table event listeners
+setupComparisonEventListeners();
+function showTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  event.target.classList.add('active');
+}
+
+
+
+        // Wait for DOM to be fully loaded before initializing
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeForm);
+        } else {
+            initializeForm();
+        }
+    </script>
+
+    <!-- Include jsPDF library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+</body>
+</html>
